@@ -6,7 +6,7 @@
 #include <log.h>
 
 #include "jsmn_iterator.h"
-#include "json_macros.h"
+#include "json_macros_mir.h"
 
 ENDVEC_DEFINE(mirror_strings, char*, char* str = arr->arr[i]; if (str != NULL) free(str));
 ENDVEC_DEFINE(mirror_strings_arr, struct mirror_strings, mirror_strings_cleanup(arr->arr + i));

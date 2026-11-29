@@ -10,7 +10,7 @@
 #include <concord/jsmn.h>
 
 #include "jsmn_iterator.h"
-#include "json_macros.h"
+#include "json_macros_mir.h"
 #include "mod_stack.h"
 #include "../src/fileio.h"
 
