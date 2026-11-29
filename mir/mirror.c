@@ -42,6 +42,17 @@ mirror_format_tokens_from_line(struct mirror_format_tokens* f, const char* _line
     mirror_format_tokens_append(f, (struct mirror_format_token){.type = MIR_CONST, .buf = strdup("\n")});
     mirror_format_tokens_append(f, (struct mirror_format_token){.type = MIR_FOREACH_END});
     return error;
+  } else if (strcmp(_line, "__PREPROC_SRC__") == 0) {
+    mirror_format_tokens_append(f, (struct mirror_format_token){
+                                     .type = MIR_FOREACH_BEGIN,
+                                     .buf = strdup("PREPROC_SRC")});
+    mirror_format_tokens_append(f, (struct mirror_format_token){.type = MIR_CONST, .buf = strdup("// ")});
+    mirror_format_tokens_append(f, (struct mirror_format_token){.type = MIR_BLAME});
+    mirror_format_tokens_append(f, (struct mirror_format_token){.type = MIR_CONST, .buf = strdup("\n")});
+    mirror_format_tokens_append(f, (struct mirror_format_token){.type = MIR_TAG_CONTENT});
+    mirror_format_tokens_append(f, (struct mirror_format_token){.type = MIR_CONST, .buf = strdup("\n")});
+    mirror_format_tokens_append(f, (struct mirror_format_token){.type = MIR_FOREACH_END});
+    return error;
   }
 
   char* line = malloc(strlen(_line) + 2);
