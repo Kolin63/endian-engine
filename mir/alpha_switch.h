@@ -27,6 +27,7 @@ void alpha_switch_case_cleanup(struct alpha_switch_case* alpha);
 
 void alpha_switch_cleanup(struct alpha_switch* alpha);
 void alpha_switch_fillout(struct alpha_switch* alpha, const char* buf);
+void alpha_switch_dup_cases_but_without_prefix(struct alpha_switch* alpha, const char* prefix);
 int alpha_switch_gen(struct mirror_strings* buf, struct alpha_switch* alpha);
 
 #endif

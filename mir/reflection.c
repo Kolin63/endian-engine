@@ -295,6 +295,7 @@ reflection_out_gen(struct reflection_out* out, const struct serial_files* sf) {
 
       foreach_block.len = token - foreach_block.arr;
       error += reflection_foreach_gen(out, &foreach_block, sf);
+      alpha_switch_dup_cases_but_without_prefix(&out->alpha, "endian_");
       error += alpha_switch_gen(&out->buf, &out->alpha);
 
       alpha_switch_cleanup(&out->alpha);

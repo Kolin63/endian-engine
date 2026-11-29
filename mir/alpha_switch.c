@@ -69,6 +69,31 @@ alpha_switch_fillout(struct alpha_switch* alpha, const char* buf) {
 }
 
 void
+alpha_switch_dup_cases_but_without_prefix(struct alpha_switch* alpha, const char* prefix) {
+  const size_t prefix_len = strlen(prefix);
+
+  for (size_t i = 0; i < alpha->cases.len; i++) {
+    const struct alpha_switch_case* it = alpha->cases.arr + i;
+
+    if (strncmp(it->val, prefix, prefix_len) != 0) break;
+
+    // copy buf
+    struct mirror_strings buf = {};
+    for (size_t bufi = 0; bufi < it->buf.len; bufi++) {
+      mirror_strings_append(&buf, strdup(it->buf.arr[bufi]));
+    }
+
+    const char* without_prefix = it->val + prefix_len;
+    alpha_switch_cases_append(
+        &alpha->cases,
+        (struct alpha_switch_case){
+          .val = strdup(without_prefix),
+          .buf = buf,
+        });
+  }
+}
+
+void
 alpha_switch_gen_copy_mirror_strings(struct mirror_strings* buf, const struct mirror_strings* src) {
   for (size_t i = 0; i < src->len; i++) {
     mirror_strings_append(buf, strdup(src->arr[i]));
