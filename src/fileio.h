@@ -2,6 +2,7 @@
 #define ENDIAN_FILEIO_H_
 
 #include <stdio.h>
+#include <dirent.h>
 
 #define JSMN_HEADER
 #include <concord/jsmn.h>
