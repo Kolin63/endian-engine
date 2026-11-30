@@ -14,6 +14,7 @@
 #include "function.h"
 #include "endapi/ref/instance_dir.h"
 #include "fileio.h"
+#include "terminal.h"
 
 static struct bot* global_bot = NULL;
 
@@ -44,6 +45,7 @@ on_ready(struct discord*, const struct discord_ready* event) {
   command_create_all(event);
   function_call_init();
   function_call_load();
+  terminal_start();
   set_cleanup_ready();
   log_info("Bot started!");
 

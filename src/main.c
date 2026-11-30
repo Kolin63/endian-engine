@@ -8,6 +8,7 @@
 #include "bot.h"
 #include "exit.h"
 #include "regman.h"
+#include "terminal.h"
 
 int
 main() {
