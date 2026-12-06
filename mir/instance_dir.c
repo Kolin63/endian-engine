@@ -10,12 +10,7 @@
 
 int
 instance_dir_write(const char* instance_dir) {
-  FILE* file = fopen(END_REF_SRC_DIR "/ref/instance_dir.h", "w");
-
-  if (file == NULL) {
-    log_error("Could not open file ref/instance_dir.h");
-    return 1;
-  }
+  const char* path = END_REF_SRC_DIR "/ref/instance_dir.h";
 
   const char* prefix =
       "\
@@ -30,22 +25,41 @@ instance_dir_write(const char* instance_dir) {
 \n\
 #endif";
 
-  if (fputs(prefix, file) == EOF) {
-    log_error("Could not write to file ref/instance_dir.h");
-    fclose(file);
+  char* buf = malloc(strlen(prefix) + strlen(instance_dir) + strlen(postfix) + 1);
+  strcpy(buf, prefix);
+  strcat(buf, instance_dir);
+  strcat(buf, postfix);
+
+  FILE* fileread = fopen(path, "r");
+  if (fileread != NULL) {
+    char* filecurrent = fileio_read_all(fileread);
+
+    if (strcmp(filecurrent, buf) == 0) {
+      free(buf);
+      free(filecurrent);
+      fclose(fileread);
+      return 0;
+    }
+
+    free(filecurrent);
+    fclose(fileread);
+  }
+
+  FILE* file = fopen(path, "w");
+
+  if (file == NULL) {
+    log_error("Could not open file %s", path);
     return 1;
   }
-  if (fputs(instance_dir, file) == EOF) {
+
+  if (fputs(buf, file) == EOF) {
     log_error("Could not write to file ref/instance_dir.h");
-    fclose(file);
-    return 1;
-  }
-  if (fputs(postfix, file) == EOF) {
-    log_error("Could not write to file ref/instance_dir.h");
+    free(buf);
     fclose(file);
     return 1;
   }
 
+  free(buf);
   fclose(file);
   return 0;
 }

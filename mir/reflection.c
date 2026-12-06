@@ -331,6 +331,25 @@ reflection_out_write(const struct reflection_out* out) {
   strcpy(path, END_REF_SRC_DIR "/ref/");
   strcat(path, out->mir_file->name);
 
+  // first we read file into a buf if it exists so that we can avoid a
+  // recompile if the new one is the same
+  FILE* fileread = fopen(path, "r");
+  if (fileread != NULL) {
+    char* readbuf = fileio_read_all(fileread);
+    fclose(fileread);
+
+    char* refbuf = mirror_strings_cat(&out->buf);
+    if (refbuf == NULL) {
+      free(readbuf);
+    } else if (strcmp(readbuf, refbuf) == 0) {
+      free(readbuf);
+      free(refbuf);
+      free(path);
+      return 0;
+    }
+  }
+
+  // now we open a new fd for writing
   FILE* file = fopen(path, "w");
 
   free(path);
