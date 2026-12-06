@@ -51,6 +51,8 @@
         "#include \"endapi/get_command_options.h\"",
         "#include \"endapi/owners.h\"",
         "",
+        "__PREPROC_SRC__",
+        "",
         "static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;",
         "",
         {

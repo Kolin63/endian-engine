@@ -23,6 +23,8 @@
       "format": [
         "#include \"functions.h\"",
         "",
+        "__PREPROC_SRC__",
+        "",
         {
           "tag": "function_init",
           "format": [
