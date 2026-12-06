@@ -75,7 +75,9 @@ mirror_strings_from_json(struct mirror_strings* arr, const jsmntok_t* jsmn, cons
 
 char*
 mirror_strings_cat(const struct mirror_strings* arr) {
-  if (arr == NULL || arr->arr == NULL) return NULL;
+  if (arr == NULL) return NULL;
+
+  if (arr->len == 0 || arr->arr == NULL) return strdup("");
 
   size_t size = 1;
   size_t cap = 64 * arr->len;
@@ -87,7 +89,9 @@ mirror_strings_cat(const struct mirror_strings* arr) {
     const char* line = arr->arr[i];
     size += strlen(line);
     if (size > cap) {
-      cap *= 2;
+      do {
+        cap *= 2;
+      } while (size > cap);
       buf = realloc(buf, cap);
     }
     strcat(buf, line);
