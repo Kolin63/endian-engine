@@ -236,6 +236,7 @@ mod_loader_load_mods() {
   struct mirror_and_serial_files_arr mir_sf_arr = {};
 
   mod_stack_global()->mod = "engine";
+  mod_stack_global()->ns = "mirrors";
   mod_stack_global()->file = "functions.json";
   mirror_and_serial_files_load_mirror(&mir_sf_arr, END_REF_SRC_DIR "/mir/mirrors/functions.json");
   mod_stack_global()->file = "commands.json";
@@ -248,6 +249,8 @@ mod_loader_load_mods() {
   mod_dir_load(END_REF_SRC_DIR, "ref", linker_link_headers_only(file_path, "ref/include", "ref", file_name));
   mod_dir_load(END_REF_SRC_DIR, "ref", linker_link_headers_only(file_path, "ref/include/endapi", "ref", file_name));
 
+  mod_stack_global()->mod = "engine";
+  mod_stack_global()->ns = "ref";
   mirror_and_serial_files_reflect(&mir_sf_arr);
 
   mirror_and_serial_files_arr_cleanup(&mir_sf_arr);
