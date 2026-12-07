@@ -45,7 +45,8 @@
   GET_COMMAND_OPTIONS(event) {
     GET_COMMAND_OPTION("all") {
       if (value[0] == 't') make_all = true;
-    } else GET_COMMAND_OPTION("command") {
+    }
+    else GET_COMMAND_OPTION("command") {
       id = command_id_get(value);
     }
   }
@@ -64,6 +65,6 @@
   }
 
   command_create(&commands[id], event);
-    command_basic_response(client, event, true, "Made command");
+  command_basic_response(client, event, true, "Made command");
 }
 #mir_tag_end
