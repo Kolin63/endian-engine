@@ -30,6 +30,12 @@
         .description = "Delete guild commands?",
         .required = false,
       },
+      (struct command_option){
+        .type = DISCORD_APPLICATION_OPTION_STRING,
+        .name = "command",
+        .description = "Delete this one guild command",
+        .required = false,
+      },
     },
   },
 
@@ -44,6 +50,7 @@
 {
   bool delete_global = false;
   bool delete_guild = false;
+  enum command_id command = COMMAND_UNKNOWN_;
 
   GET_COMMAND_OPTIONS(event) {
     GET_COMMAND_OPTION("global") {
@@ -52,6 +59,15 @@
     else GET_COMMAND_OPTION("guild") {
       if (value[0] == 't') delete_guild = true;
     }
+    else GET_COMMAND_OPTION("command") {
+      command = command_id_get(value);
+    }
+  }
+
+  // delete one guild
+  if (command != COMMAND_UNKNOWN_) {
+    discord_delete_guild_application_command(client, event->application_id, event->guild_id, command, NULL);
+    return;
   }
 
   struct discord_application_commands cmds = {};
