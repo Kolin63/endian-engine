@@ -2,6 +2,8 @@
 
 #include <concord/discord.h>
 #include <concord/logmod.h>
+#include <concord/discord-internal.h>
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -70,6 +72,11 @@ on_interaction(struct discord* client, const struct discord_interaction* event) 
   }
 
   command_cb(cmd_id, client, event);
+}
+
+void
+on_message(struct discord* client, const struct discord_message* event) {
+  if (event->author->bot) return;
 }
 
 void
@@ -162,8 +169,11 @@ bot_init() {
   logmod_logger_set_quiet(logmod_get_logger(discord_get_logmod(global_bot->discord_bot), "RATELIMIT"), 1);
   logmod_logger_set_quiet(logmod_get_logger(discord_get_logmod(global_bot->discord_bot), "REFCOUNT"), 1);
 
+  discord_add_intents(global_bot->discord_bot, DISCORD_GATEWAY_MESSAGE_CONTENT);
+
   discord_set_on_ready(global_bot->discord_bot, &on_ready);
   discord_set_on_interaction_create(global_bot->discord_bot, &on_interaction);
+  discord_set_on_message_create(global_bot->discord_bot, &on_message);
 }
 
 void
