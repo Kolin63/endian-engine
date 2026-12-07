@@ -51,7 +51,30 @@ command_options_end_to_conc(const struct command_options* end) {
 }
 
 void
-command_create(const struct command* cmd, const struct discord_ready* event) {
+command_create(const struct command* cmd, const struct discord_interaction* event) {
+  struct discord_application_command_options* discord_opts = command_options_end_to_conc(&cmd->options);
+
+  struct discord_create_guild_application_command discord_params = {
+    .type = cmd->type,
+    .name = (char*)cmd->name,
+    .description = (char*)cmd->description,
+    .options = discord_opts,
+    .default_member_permissions = cmd->default_member_permissions};
+
+  discord_create_guild_application_command(
+      bot_get_global()->discord_bot,
+      event->application_id,
+      event->guild_id,
+      &discord_params,
+      NULL);
+
+  discord_application_command_options_cleanup(discord_opts);
+
+  log_info("Loading command %s in guild %llu", cmd->name, event->guild_id);
+}
+
+void
+command_create_global(const struct command* cmd, const struct discord_ready* event) {
   struct discord_application_command_options* discord_opts = command_options_end_to_conc(&cmd->options);
 
   struct discord_create_global_application_command discord_params = {
@@ -61,9 +84,15 @@ command_create(const struct command* cmd, const struct discord_ready* event) {
     .options = discord_opts,
     .default_member_permissions = cmd->default_member_permissions};
 
-  discord_create_global_application_command(bot_get_global()->discord_bot, event->application->id, &discord_params, NULL);
+  discord_create_global_application_command(
+      bot_get_global()->discord_bot,
+      event->application->id,
+      &discord_params,
+      NULL);
+
   discord_application_command_options_cleanup(discord_opts);
-  log_info("Loading command %s", cmd->name);
+
+  log_info("Loading global command %s", cmd->name);
 }
 
 void
