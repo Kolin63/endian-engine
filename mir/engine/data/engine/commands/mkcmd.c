@@ -64,6 +64,10 @@
     command_basic_response(client, event, true, "Unknown command id");
   }
 
+  if (id == COMMAND_MKCMD) {
+    command_basic_response(client, event, true, "That command stays global!");
+  }
+
   command_create(&commands[id], event);
   command_basic_response(client, event, true, "Made command");
 }
