@@ -42,6 +42,6 @@ enum command_id command_id_get(const char* str);
 void command_basic_response(struct discord* client, const struct discord_interaction* event, bool ephemeral, const char* msg);
 unsigned long command_event_get_uuid(const struct discord_interaction* event);
 
-#include "endapi/ref/commands.h"
+#include "engine/ref/commands.h"
 
 #endif

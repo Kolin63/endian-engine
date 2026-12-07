@@ -9,7 +9,7 @@
 #include "bot.h"
 #include "fileio.h"
 #include "log.h"
-#include "endapi/ref/instance_dir.h"
+#include "engine/ref/instance_dir.h"
 
 int
 save_write(const char* ns, const char* dir, const char* file,

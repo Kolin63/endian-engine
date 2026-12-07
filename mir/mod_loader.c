@@ -214,8 +214,8 @@ mod_loader_load_mods() {
   if (fileio_ensure_dir_exists(END_REF_SRC_DIR "/ref") != 0 ||
       fileio_ensure_dir_exists(END_REF_SRC_DIR "/ref/include") != 0 ||
       fileio_ensure_dir_exists(END_REF_SRC_DIR "/ref/include/ref") != 0 ||
-      fileio_ensure_dir_exists(END_REF_SRC_DIR "/ref/include/endapi") != 0 ||
-      fileio_ensure_dir_exists(END_REF_SRC_DIR "/ref/include/endapi/ref") != 0) {
+      fileio_ensure_dir_exists(END_REF_SRC_DIR "/ref/include/engine") != 0 ||
+      fileio_ensure_dir_exists(END_REF_SRC_DIR "/ref/include/engine/ref") != 0) {
     log_error("Could not make hardlink directories");
     return;
   }
@@ -231,7 +231,7 @@ mod_loader_load_mods() {
 
   instance_dir_write(instance_dir);
 
-  mod_dir_load(END_REF_SRC_DIR, "src", linker_link_headers_only(file_path, "ref/include", "endapi", file_name));
+  mod_dir_load(END_REF_SRC_DIR, "src", linker_link_headers_only(file_path, "ref/include", "engine", file_name));
 
   struct mirror_and_serial_files_arr mir_sf_arr = {};
 
@@ -247,7 +247,7 @@ mod_loader_load_mods() {
   mod_dir_load(instance_dir, "mods", mod_stack_global()->mod = file_name; mod_loader_mod_load(&mir_sf_arr, file_path));
 
   mod_dir_load(END_REF_SRC_DIR, "ref", linker_link_headers_only(file_path, "ref/include", "ref", file_name));
-  mod_dir_load(END_REF_SRC_DIR, "ref", linker_link_headers_only(file_path, "ref/include/endapi", "ref", file_name));
+  mod_dir_load(END_REF_SRC_DIR, "ref", linker_link_headers_only(file_path, "ref/include/engine", "ref", file_name));
 
   mod_stack_global()->mod = "engine";
   mod_stack_global()->ns = "ref";

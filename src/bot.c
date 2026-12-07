@@ -14,7 +14,7 @@
 #include "exit.h"
 #include "log.h"
 #include "function.h"
-#include "endapi/ref/instance_dir.h"
+#include "engine/ref/instance_dir.h"
 #include "fileio.h"
 
 static struct bot* global_bot = NULL;
