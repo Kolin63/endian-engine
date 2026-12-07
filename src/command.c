@@ -10,10 +10,47 @@
 #include "command.h"
 #include "log.h"
 
+static struct discord_application_command_option_choices*
+command_options_end_to_conc_fix_choices(
+    const struct discord_application_command_option_choices* choices,
+    enum discord_application_command_option_types type) {
+  if (type != DISCORD_APPLICATION_OPTION_STRING) return (void*)choices;
+
+  struct discord_application_command_option_choices* ret = malloc(sizeof(struct discord_application_command_option_choices));
+  ret->size = choices->size;
+  ret->array = malloc(sizeof(struct discord_application_command_option_choices) * choices->size);
+
+  for (int i = 0; i < ret->size; i++) {
+    ret->array[i].name = choices->array[i].name;
+    char* val = malloc(strlen(choices->array[i].value) + 3);
+    ret->array[i].value = val;
+    strcpy(val, "\"");
+    strcat(val, choices->array[i].value);
+    strcat(val, "\"");
+  }
+
+  return ret;
+}
+
+static void
+command_options_end_to_conc_free_choices(
+    struct discord_application_command_option_choices* choices,
+    enum discord_application_command_option_types type) {
+  if (type != DISCORD_APPLICATION_OPTION_STRING) return;
+
+  for (int i = 0; i < choices->size; i++) {
+    free(choices->array[i].value);
+  }
+
+  free(choices->array);
+  free(choices);
+}
+
 void
 discord_application_command_options_cleanup(struct discord_application_command_options* opts) {
   if (opts == NULL) return;
   for (int i = 0; i < opts->size; i++) {
+    command_options_end_to_conc_free_choices(opts->array[i].choices, opts->array[i].type);
     discord_application_command_options_cleanup(opts->array[i].options);
   }
   free(opts->array);
@@ -40,7 +77,7 @@ command_options_end_to_conc(const struct command_options* end) {
     copt->type = eopt->type;
     copt->name = (char*)eopt->name;
     copt->description = (char*)eopt->description;
-    copt->choices = (struct discord_application_command_option_choices*)&eopt->choices;
+    copt->choices = command_options_end_to_conc_fix_choices(&eopt->choices, eopt->type);
     copt->channel_types = (struct integers*)&eopt->channel_types;
     copt->min_value = (char*)eopt->min_value;
     copt->max_value = (char*)eopt->max_value;
@@ -59,7 +96,8 @@ command_create(const struct command* cmd, const struct discord_interaction* even
     .name = (char*)cmd->name,
     .description = (char*)cmd->description,
     .options = discord_opts,
-    .default_member_permissions = cmd->default_member_permissions};
+    .default_member_permissions = cmd->default_member_permissions,
+  };
 
   discord_create_guild_application_command(
       bot_get_global()->discord_bot,
@@ -82,7 +120,8 @@ command_create_global(const struct command* cmd, const struct discord_ready* eve
     .name = (char*)cmd->name,
     .description = (char*)cmd->description,
     .options = discord_opts,
-    .default_member_permissions = cmd->default_member_permissions};
+    .default_member_permissions = cmd->default_member_permissions,
+  };
 
   discord_create_global_application_command(
       bot_get_global()->discord_bot,
