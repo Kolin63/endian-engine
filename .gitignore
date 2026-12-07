@@ -12,11 +12,17 @@
 !src
 !src/*.c
 !src/*.h
+
 !mir
 !mir/*.c
 !mir/*.h
-!mir/mirrors
-!mir/mirrors/*.json
+!mir/engine
+!mir/engine/data
+!mir/engine/data/engine
+!mir/engine/data/engine/*
+!mir/engine/data/engine/*/*.c
+!mir/engine/mirrors
+!mir/engine/mirrors/*.json
 
 !.gitmodules
 !configure
