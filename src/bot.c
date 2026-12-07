@@ -160,6 +160,7 @@ bot_init() {
   free(log_file_path);
 
   // setup logging from concord
+#ifndef CONCORD_VERBOSE
   logmod_logger_set_quiet(logmod_get_logger(discord_get_logmod(global_bot->discord_bot), "WEBSOCKETS"), 1);
   logmod_logger_set_quiet(logmod_get_logger(discord_get_logmod(global_bot->discord_bot), "WEBSOCKETS_RAW"), 1);
   logmod_logger_set_quiet(logmod_get_logger(discord_get_logmod(global_bot->discord_bot), "HTTP"), 1);
@@ -168,6 +169,7 @@ bot_init() {
   logmod_logger_set_quiet(logmod_get_logger(discord_get_logmod(global_bot->discord_bot), "REQUEST"), 1);
   logmod_logger_set_quiet(logmod_get_logger(discord_get_logmod(global_bot->discord_bot), "RATELIMIT"), 1);
   logmod_logger_set_quiet(logmod_get_logger(discord_get_logmod(global_bot->discord_bot), "REFCOUNT"), 1);
+#endif
 
   discord_add_intents(global_bot->discord_bot, DISCORD_GATEWAY_MESSAGE_CONTENT);
 

@@ -46,6 +46,10 @@ add_executable(server ${SERVER_SRC})
 add_dependencies(server reflections)
 add_compile_definitions(ENDIAN_ENGINE)
 
+if (CONCORD_VERBOSE)
+  add_compile_definitions(CONCORD_VERBOSE)
+endif()
+
 target_link_libraries(server PRIVATE concord CURL::libcurl)
 
 target_include_directories(server PRIVATE
