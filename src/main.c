@@ -3,11 +3,21 @@
 #include <signal.h>
 #include <unistd.h>
 #include <stdio.h>
+#include <assert.h>
 
 #include "function.h"
 #include "bot.h"
 #include "exit.h"
 #include "regman.h"
+
+static_assert(sizeof(char) == 1, "bad int size");
+static_assert(sizeof(short int) == 2, "bad int size");
+static_assert(sizeof(unsigned short int) == 2, "bad int size");
+static_assert(sizeof(int) == 4, "bad int size");
+static_assert(sizeof(unsigned int) == 4, "bad int size");
+static_assert(sizeof(long int) == 8, "bad int size");
+static_assert(sizeof(unsigned long int) == 8, "bad int size");
+static_assert(sizeof(char*) == 8, "bad ptr size");
 
 int
 main() {
