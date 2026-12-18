@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 
+cd submodules/concord && make clean && cd ../..
+bash configure
+
 rm -r ref
 make reflector
 ./reflector
