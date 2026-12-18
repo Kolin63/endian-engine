@@ -147,15 +147,16 @@ command_create_global(const struct command* cmd, const struct discord_ready* eve
 }
 
 static void
-command_basic_response_slash(struct discord* client,
-                             const struct discord_interaction* event,
-                             bool ephemeral,
-                             const char* msg) {
+command_response_slash(struct discord* client, const struct discord_interaction* event,
+                       const struct command_response* response) {
   struct discord_interaction_response params = {
     .type = DISCORD_INTERACTION_CHANNEL_MESSAGE_WITH_SOURCE,
     .data = &(struct discord_interaction_callback_data){
-      .content = (char*)msg,
-      .flags = ephemeral ? DISCORD_MESSAGE_EPHEMERAL : 0,
+      .content = (char*)response->content,
+      .embeds = (void*)response->embeds,
+      .components = response->components,
+      .attachments = response->attachments,
+      .flags = response->flags,
     },
   };
 
@@ -163,17 +164,23 @@ command_basic_response_slash(struct discord* client,
 }
 
 static void
-command_basic_response_message(struct discord* client,
-                               const struct discord_message* event,
-                               bool ephemeral,
-                               const char* msg) {
+command_response_message(struct discord* client, const struct discord_message* event,
+                         const struct command_response* response) {
+  struct discord_message_reference* ref = &(struct discord_message_reference){
+    .message_id = event->id,
+    .channel_id = event->channel_id,
+    .guild_id = event->guild_id,
+  };
+
+  if (response->message_reference != NULL) ref = response->message_reference;
+
   struct discord_create_message params = {
-    .content = (char*)msg,
-    .message_reference = &(struct discord_message_reference){
-      .message_id = event->id,
-      .channel_id = event->channel_id,
-      .guild_id = event->guild_id,
-    },
+    .content = (char*)response->content,
+    .embeds = (void*)response->embeds,
+    .message_reference = ref,
+    .components = response->components,
+    .attachments = response->attachments,
+    .flags = response->flags,
   };
 
   discord_create_message(client, event->channel_id, &params, NULL);
@@ -185,10 +192,38 @@ command_basic_response(struct discord* client,
                        bool ephemeral,
                        const char* msg) {
   switch (event->type) {
+  case COMMAND_EVENT_DISCORD_SLASH: {
+    return command_response_slash(
+        client, event->data,
+        &(struct command_response){
+          .content = (char*)msg,
+          .flags = ephemeral ? DISCORD_MESSAGE_EPHEMERAL : 0,
+        });
+  }
+  case COMMAND_EVENT_DISCORD_MESSAGE: {
+    const struct discord_message* data = event->data;
+    return command_response_message(
+        client, event->data,
+        &(struct command_response){
+          .content = (char*)msg,
+          .message_reference = &(struct discord_message_reference){
+            .message_id = data->id,
+            .channel_id = data->channel_id,
+            .guild_id = data->guild_id,
+          },
+        });
+  }
+  }
+}
+
+void
+command_response(struct discord* client, const struct command_event* event,
+                 const struct command_response* response) {
+  switch (event->type) {
   case COMMAND_EVENT_DISCORD_SLASH:
-    return command_basic_response_slash(client, event->data, ephemeral, msg);
+    command_response_slash(client, event->data, response);
   case COMMAND_EVENT_DISCORD_MESSAGE:
-    return command_basic_response_message(client, event->data, ephemeral, msg);
+    command_response_message(client, event->data, response);
   }
 }
 
