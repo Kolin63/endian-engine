@@ -35,7 +35,7 @@
 }
 #mir_tag_end
 
-// void (struct discord* client, const struct discord_interaction* event)
+// void (struct discord* client, const struct command_event* event)
 #mir_tag_start command_cb
 #mir_tag_data mkcmd
 {

@@ -61,7 +61,7 @@
           "format": [
             "// %B",
             "static void",
-            "%d_cb(struct discord* client, const struct discord_interaction* event) {%t}"
+            "%d_cb(struct discord* client, const struct command_event* event) {%t}"
           ]
         },
         "enum command_id",
@@ -79,7 +79,7 @@
         "}",
         "",
         "void",
-        "command_cb(enum command_id id, struct discord* client, const struct discord_interaction* event) {",
+        "command_cb(enum command_id id, struct discord* client, const struct command_event* event) {",
         "  if (id == COMMAND_UNKNOWN_) {",
         "    log_error(\"Unknown command\");",
         "    command_basic_response(client, event, true, \"Unknown command\");",

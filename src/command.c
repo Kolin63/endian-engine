@@ -88,7 +88,19 @@ command_options_end_to_conc(const struct command_options* end) {
 }
 
 void
-command_create(const struct command* cmd, const struct discord_interaction* event) {
+command_create(const struct command* cmd, const struct command_event* event) {
+  unsigned long app_id, guild_id;
+
+  if (event->type == COMMAND_EVENT_DISCORD_SLASH) {
+    const struct discord_interaction* data = event->data;
+    app_id = data->application_id;
+    guild_id = data->guild_id;
+  } else if (event->type == COMMAND_EVENT_DISCORD_MESSAGE) {
+    const struct discord_message* data = event->data;
+    app_id = data->application_id;
+    guild_id = data->guild_id;
+  }
+
   struct discord_application_command_options* discord_opts = command_options_end_to_conc(&cmd->options);
 
   struct discord_create_guild_application_command discord_params = {
@@ -101,8 +113,8 @@ command_create(const struct command* cmd, const struct discord_interaction* even
 
   discord_create_guild_application_command(
       bot_get_global()->discord_bot,
-      event->application_id,
-      event->guild_id,
+      app_id,
+      guild_id,
       &discord_params,
       NULL);
 
@@ -134,11 +146,11 @@ command_create_global(const struct command* cmd, const struct discord_ready* eve
   log_info("Loading global command %s", cmd->name);
 }
 
-void
-command_basic_response(struct discord* client,
-                       const struct discord_interaction* event,
-                       bool ephemeral,
-                       const char* msg) {
+static void
+command_basic_response_slash(struct discord* client,
+                             const struct discord_interaction* event,
+                             bool ephemeral,
+                             const char* msg) {
   struct discord_interaction_response params = {
     .type = DISCORD_INTERACTION_CHANNEL_MESSAGE_WITH_SOURCE,
     .data = &(struct discord_interaction_callback_data){
@@ -150,7 +162,37 @@ command_basic_response(struct discord* client,
   discord_create_interaction_response(client, event->id, event->token, &params, NULL);
 }
 
+static void
+command_basic_response_message(struct discord* client,
+                               const struct discord_message* event,
+                               bool ephemeral,
+                               const char* msg) {
+  struct discord_create_message params = {
+    .content = (char*)msg,
+    .message_reference = &(struct discord_message_reference){
+      .message_id = event->id,
+      .channel_id = event->channel_id,
+      .guild_id = event->guild_id,
+    },
+  };
+
+  discord_create_message(client, event->channel_id, &params, NULL);
+}
+
+void
+command_basic_response(struct discord* client,
+                       const struct command_event* event,
+                       bool ephemeral,
+                       const char* msg) {
+  switch (event->type) {
+  case COMMAND_EVENT_DISCORD_SLASH:
+    return command_basic_response_slash(client, event->data, ephemeral, msg);
+  case COMMAND_EVENT_DISCORD_MESSAGE:
+    return command_basic_response_message(client, event->data, ephemeral, msg);
+  }
+}
+
 unsigned long
-command_event_get_uuid(const struct discord_interaction* event) {
-  return event->member->user->id;
+command_event_get_uuid(const struct command_event* event) {
+  return event->user->id;
 }

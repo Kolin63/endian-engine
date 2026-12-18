@@ -57,26 +57,72 @@ on_interaction(struct discord* client, const struct discord_interaction* event) 
   if (event->type != DISCORD_INTERACTION_APPLICATION_COMMAND)
     return;  // return if interaction isn't a slash command
 
+  struct command_event cmd_event = {
+    .type = COMMAND_EVENT_DISCORD_SLASH,
+    .data = event,
+
+    .application_id = event->application_id,
+    .guild_id = event->guild_id,
+    .channel_id = event->channel_id,
+    .member = event->member,
+    .user = event->member->user,
+  };
+
   const char* cmd_name = event->data->name;
 
   enum command_id cmd_id = command_id_get(cmd_name);
 
   if (cmd_id == COMMAND_UNKNOWN_) {
-    log_error("Could not find command %s", cmd_name);
-    char* buf = malloc(32 + strlen(cmd_name));
-    strcpy(buf, "Could not find command");
-    strcat(buf, cmd_name);
-    command_basic_response(client, event, true, buf);
-    free(buf);
+    log_error("Could not find command '%s'", cmd_name);
+    command_basic_response(client, &cmd_event, true, "Could not find command");
     return;
   }
 
-  command_cb(cmd_id, client, event);
+  command_cb(cmd_id, client, &cmd_event);
 }
 
 void
 on_message(struct discord* client, const struct discord_message* event) {
   if (event->author->bot) return;
+
+  // leading spaces
+  char* ptr = event->content;
+  while (*ptr == ' ') ptr++;
+
+  // prefix
+  if (*ptr != '!') return;
+  ptr++;
+
+  // get cmd name
+  char* nameview = ptr;
+  int i = 0;
+  while (nameview[i] != ' ' && nameview[i] != '\0') i++;
+  if (i > 32) i = 32;
+
+  char cmd_name[33];
+  strncpy(cmd_name, nameview, i);
+  cmd_name[i] = '\0';
+
+  struct command_event cmd_event = {
+    .type = COMMAND_EVENT_DISCORD_MESSAGE,
+    .data = event,
+
+    .application_id = event->application_id,
+    .guild_id = event->guild_id,
+    .channel_id = event->channel_id,
+    .member = event->member,
+    .user = event->author,
+  };
+
+  enum command_id cmd_id = command_id_get(cmd_name);
+
+  if (cmd_id == COMMAND_UNKNOWN_) {
+    log_error("Could not find command '%s'", cmd_name);
+    command_basic_response(client, &cmd_event, true, "Could not find command");
+    return;
+  }
+
+  command_cb(cmd_id, client, &cmd_event);
 }
 
 void
