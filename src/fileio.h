@@ -15,6 +15,9 @@ jsmntok_t* fileio_read_json(const char* json);
 // returns 0 if ok
 int fileio_ensure_dir_exists(const char* path);
 
+// returned string must be freed
+char* fileio_prettify_json(const char* json);
+
 #define dir_load(directory_arg, function_arg)                                  \
   /*                                                                           \
     calls 'function_arg' for every top level file or directory in              \

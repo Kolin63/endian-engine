@@ -61,3 +61,6 @@ set_target_properties(server PROPERTIES
   C_STANDARD 23
   C_STANDARD_REQUIRED ON
 )
+
+enable_testing()
+add_subdirectory(tests)
