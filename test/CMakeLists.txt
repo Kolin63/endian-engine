@@ -1,14 +1,15 @@
 cmake_minimum_required(VERSION 3.28.3)
 
-file(GLOB SERVER_SRCS "../src/*.c")
-file(GLOB SERVER_MAIN "../src/main.c")
+file(GLOB SERVER "../src")
+file(GLOB SERVER_SRCS "${SERVER}/*.c")
+file(GLOB SERVER_MAIN "${SERVER}/main.c")
 list(REMOVE_ITEM SERVER_SRCS ${SERVER_MAIN})
 
 file(GLOB DEPS_SRCS "../dependencies/*.c")
 file(GLOB REF_SRCS "../ref/*.c" "../ref/include/*/*.c")
 
 function(make_test name)
-  add_executable(${name} ${name}.c ${SERVER_SRCS} ${DEPS_SRCS} ${REF_SRCS})
+  add_executable(${name} ${name}.c "${SERVER}/fileio.c" ${DEPS_SRCS})
 
   target_include_directories(${name} PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/../dependencies"
