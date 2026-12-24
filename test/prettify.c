@@ -153,5 +153,7 @@ main() {
 
   free(pretty);
 
+  printf("\nError: %i\n", cmp);
+
   return cmp;
 }
