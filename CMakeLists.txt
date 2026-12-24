@@ -63,4 +63,4 @@ set_target_properties(server PROPERTIES
 )
 
 enable_testing()
-add_subdirectory(tests)
+add_subdirectory(test)

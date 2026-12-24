@@ -24,9 +24,9 @@
 !mir/engine/mirrors
 !mir/engine/mirrors/*.json
 
-!tests
-!tests/CMakeLists.txt
-!tests/*.c
+!test
+!test/CMakeLists.txt
+!test/*.c
 
 !.gitmodules
 !configure
