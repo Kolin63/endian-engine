@@ -32,7 +32,7 @@
 #include <string.h>
 
 #define JSMN_HEADER
-#include <concord/jsmn.h>
+#include <jsmn.h>
 
 void
 jsmn_iterator_get_string(char* buf, unsigned long size, const char* json, const jsmntok_t* tok) {

@@ -30,13 +30,13 @@
 #define KOLIN_JSMN_ITERATOR_H_
 
 #define JSMN_HEADER
-#include <concord/jsmn.h>
+#include <jsmn.h>
 
 // used to iterate through JSMN tokens. initialized with jsmn_iterator_init().
 // do not write to any of these fields
 struct jsmn_iterator {
   // index of value. root object/array is 0
-  unsigned int i;
+  int i;
 
   // string value of key. NULL if root is an array
   char* key;
