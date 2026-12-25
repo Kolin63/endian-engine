@@ -98,6 +98,7 @@ mirror_strings_cat(const struct mirror_strings* arr) {
   }
 
   buf = realloc(buf, strlen(buf) + 1);
+  return buf;
 }
 
 int

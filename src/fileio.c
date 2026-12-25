@@ -144,14 +144,14 @@ fpj_key(struct fpj* fpj, const char* iter_key, int indent) {
 }
 
 static void
-fpj_primitive(struct fpj* fpj, const jsmntok_t* jsmn, const char* json, int indent) {
+fpj_primitive(struct fpj* fpj, const jsmntok_t* jsmn, const char* json) {
   char* val = jsmn_iterator_get_string_heap(json, jsmn);
   fpjcat(fpj, val);
   free(val);
 }
 
 static void
-fpj_string(struct fpj* fpj, const jsmntok_t* jsmn, const char* json, int indent) {
+fpj_string(struct fpj* fpj, const jsmntok_t* jsmn, const char* json) {
   char* val = jsmn_iterator_get_string_heap(json, jsmn);
 
   char* str = malloc(1 + strlen(val) + 1 + 1);
@@ -191,9 +191,9 @@ fpj_array(struct fpj* fpj, const jsmntok_t* jsmn, const char* json, int initial_
     fpj_indent(fpj, indent);
 
     if (iter.val->type == JSMN_PRIMITIVE) {
-      fpj_primitive(fpj, iter.val, json, indent);
+      fpj_primitive(fpj, iter.val, json);
     } else if (iter.val->type == JSMN_STRING) {
-      fpj_string(fpj, iter.val, json, indent);
+      fpj_string(fpj, iter.val, json);
     } else if (iter.val->type == JSMN_ARRAY) {
       fpj_array(fpj, iter.val, json, indent);
     } else if (iter.val->type == JSMN_OBJECT) {
@@ -231,9 +231,9 @@ fpj_object(struct fpj* fpj, const jsmntok_t* jsmn, const char* json, int initial
     fpj_key(fpj, iter.key, indent);
 
     if (iter.val->type == JSMN_PRIMITIVE) {
-      fpj_primitive(fpj, iter.val, json, indent);
+      fpj_primitive(fpj, iter.val, json);
     } else if (iter.val->type == JSMN_STRING) {
-      fpj_string(fpj, iter.val, json, indent);
+      fpj_string(fpj, iter.val, json);
     } else if (iter.val->type == JSMN_ARRAY) {
       fpj_array(fpj, iter.val, json, indent);
     } else if (iter.val->type == JSMN_OBJECT) {

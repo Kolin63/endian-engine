@@ -140,7 +140,7 @@ alpha_switch_gen_sub(struct mirror_strings* buf, const struct alpha_switch* alph
     strcat(str, char_str);
     strcat(str, "':\n\n");
 
-    int amt_new_matches_completed = 0;
+    size_t amt_new_matches_completed = 0;
 
     for (size_t match_i = 0; match_i < new_matches.len; match_i++) {
       if (c == 0 && i == strlen(alpha->cases.arr[new_matches.arr[match_i]].val)) {
@@ -188,4 +188,6 @@ alpha_switch_gen(struct mirror_strings* buf, struct alpha_switch* alpha) {
   alpha_switch_gen_sub(buf, alpha, &matches, 0);
 
   alpha_switch_matches_cleanup(&matches);
+
+  return 0;
 }

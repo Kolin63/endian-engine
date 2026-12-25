@@ -29,6 +29,12 @@ set_target_properties(reflector PROPERTIES
   C_STANDARD_REQUIRED ON
 )
 
+if(MSVC)
+  target_compile_options(reflector PRIVATE /W4 /WX)
+else()
+  target_compile_options(reflector PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+
 
 project(server C)
 
@@ -61,6 +67,12 @@ set_target_properties(server PROPERTIES
   C_STANDARD 23
   C_STANDARD_REQUIRED ON
 )
+
+if(MSVC)
+  target_compile_options(server PRIVATE /W4 /WX)
+else()
+  target_compile_options(server PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
 
 enable_testing()
 add_subdirectory(test)

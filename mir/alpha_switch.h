@@ -16,7 +16,7 @@ struct alpha_switch_case {
 ENDVEC_DECLARE(alpha_switch_cases, struct alpha_switch_case);
 
 struct alpha_switch {
-  int escapes_encountered;
+  size_t escapes_encountered;
   char* switch_on;
   struct alpha_switch_cases cases;
   struct mirror_strings def;

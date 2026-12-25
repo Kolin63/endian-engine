@@ -77,7 +77,7 @@ sflink_add(struct sflink_head* arr, struct serial_file sf) {
       assert(i == arr->arr);
       arr->arr = newlink;
     } else {
-      assert(prev->next = i);
+      assert(prev->next == i);
       prev->next = newlink;
     }
     newlink->next = i;

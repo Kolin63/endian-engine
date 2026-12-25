@@ -315,6 +315,10 @@ reflection_out_gen(struct reflection_out* out, const struct serial_files* sf) {
       in_foreach = true;
       foreach_block.arr = (struct mirror_format_token*)(token + 1);
       break;
+
+    default:
+      // do nothing
+      break;
     }
   }
 

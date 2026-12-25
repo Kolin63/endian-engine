@@ -62,9 +62,11 @@ struct command_response {
   u64bitmask flags;
 };
 
-enum command_id;
+// enum command_id;
 
-const static struct command commands[];
+// static const struct command commands[];
+
+#include "engine/ref/commands.h"
 
 void command_cb(enum command_id id, struct discord* client, const struct command_event* event);
 void command_create(const struct command* cmd, const struct command_event* event);
@@ -74,7 +76,5 @@ void command_basic_response(struct discord* client, const struct command_event* 
 void command_response(struct discord* client, const struct command_event* event, const struct command_response* response);
 enum command_id command_event_get_id(const struct command_event* event);
 unsigned long command_event_get_uuid(const struct command_event* event);
-
-#include "engine/ref/commands.h"
 
 #endif
