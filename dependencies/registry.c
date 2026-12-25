@@ -80,7 +80,7 @@ registry_add(struct registry* reg, const void* val) {
     int right = reg->length - 1;
     while (left <= right) {
       int mid = left + (right - left) / 2;
-      int cmp = registry_safe_cmp(reg, reg->vals + mid * reg->val_size, val);
+      int cmp = registry_safe_cmp(reg, (char*)reg->vals + mid * reg->val_size, val);
       if (cmp < 0) {
         left = mid + 1;
       } else if (cmp > 0) {
@@ -98,8 +98,8 @@ registry_add(struct registry* reg, const void* val) {
   //       5
   {
     reg->vals = realloc(reg->vals, (reg->length + 1) * reg->val_size);
-    void* src = reg->vals + insert_index * reg->val_size;
-    void* dest = src + reg->val_size;
+    void* src = (char*)reg->vals + insert_index * reg->val_size;
+    void* dest = (char*)src + reg->val_size;
     const size_t n = (reg->length - insert_index) * reg->val_size;
     memmove(dest, src, n);
   }
@@ -107,7 +107,7 @@ registry_add(struct registry* reg, const void* val) {
   // move in new value
   {
     const void* src = val;
-    void* dest = reg->vals + insert_index * reg->val_size;
+    void* dest = (char*)reg->vals + insert_index * reg->val_size;
     const size_t n = reg->val_size;
     memcpy(dest, src, n);
   }
@@ -164,7 +164,7 @@ registry_clear(struct registry* reg) {
 
 void*
 registry_itov(const struct registry* reg, int i) {
-  return reg->vals + i * reg->val_size;
+  return (char*)reg->vals + i * reg->val_size;
 }
 
 void*
@@ -172,7 +172,7 @@ registry_itov_safe(const struct registry* reg, int i) {
   if (i < 0 || i >= reg->length) {
     return NULL;
   } else {
-    return reg->vals + i * reg->val_size;
+    return (char*)reg->vals + i * reg->val_size;
   }
 }
 
@@ -182,7 +182,7 @@ registry_ktoi(const struct registry* reg, const void* key) {
   int right = reg->length - 1;
   while (left <= right) {
     int mid = left + (right - left) / 2;
-    int cmp = registry_safe_cmp(reg, reg->vals + mid * reg->val_size, key);
+    int cmp = registry_safe_cmp(reg, (char*)reg->vals + mid * reg->val_size, key);
     if (cmp < 0) {
       left = mid + 1;
     } else if (cmp > 0) {
@@ -203,7 +203,7 @@ registry_ktov(const struct registry* reg, const void* key) {
 
 int
 registry_vtoi(const struct registry* reg, const void* val) {
-  return (val - reg->vals) / reg->val_size;
+  return ((char*)val - (char*)reg->vals) / reg->val_size;
 }
 
 int
