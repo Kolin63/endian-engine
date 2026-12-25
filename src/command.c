@@ -231,3 +231,393 @@ unsigned long
 command_event_get_uuid(const struct command_event* event) {
   return event->user->id;
 }
+
+// name passed in can be the real name or an alias
+// returns command option definition, or NULL
+static const struct command_option*
+get_opt_def(const char* name, const struct command_options* opts_def) {
+  // check for actual names first
+  for (size_t i = 0; i < opts_def->len; i++) {
+    const struct command_option* opt_def = opts_def->arr + i;
+    if (strcmp(opt_def->name, name) == 0) return opt_def;
+  }
+
+  // then check for aliases
+  for (size_t i = 0; i < opts_def->len; i++) {
+    const struct command_option* opt_def = opts_def->arr + i;
+    for (size_t j = 0; j < opt_def->aliases.len; j++) {
+      const char* alias = opt_def->aliases.arr[j];
+      if (strcmp(alias, name) == 0) return opt_def;
+    }
+  }
+
+  return NULL;
+}
+
+static void
+command_options_data_append(struct command_options_data* data, const char* name,
+                            const char* value) {
+  struct command_option_data* elem = NULL;
+  for (int i = 0; i < data->len; i++) {
+    if (strcmp(data->arr[i].name, name) == 0) {
+      elem = data->arr + i;
+      break;
+    }
+  }
+  if (elem == NULL) {
+    data->len++;
+    elem = data->arr + data->len - 1;
+  }
+
+  if (data->len > CMD_OPTS_DATA_OPTS_LEN) {
+    log_error("Command options data overflow. '%s':'%s'", name, value);
+    return;
+  }
+
+  elem->name = name;
+  elem->value = value;
+}
+
+// returns next required cmd opt or NULL,
+// after passed in opt, which can be NULL to get the first req opt
+static const struct command_option*
+get_next_req(const struct command_options* opts, const struct command_option* opt) {
+  if (opts == NULL || opts->len == 0 || opts->arr == NULL) {
+    return NULL;
+  }
+
+  size_t start;
+  if (opt == NULL) {
+    start = 0;
+  } else {
+    size_t current = opt - opts->arr;
+    start = current + 1;
+    if (start >= opts->len) return NULL;
+  }
+
+  for (size_t i = start; i < opts->len; i++) {
+    if (opts->arr[i].required || opts->arr[i].optionally_required) return opts->arr + i;
+  }
+
+  return NULL;
+}
+
+static int
+slash_command_options_data_get(struct command_options_data* data,
+                               enum command_id cmd_id,
+                               const struct discord_interaction* slash,
+                               struct discord* client,
+                               const struct command_event* event) {
+  const struct command* cmd_def = &commands[cmd_id];
+
+  const struct command_options* opts_def = &cmd_def->options;
+  const struct discord_application_command_interaction_data_options* opts = slash->data->options;
+
+  if (opts == NULL || opts->size == 0 || opts->array == NULL) return 0;
+
+  const struct discord_application_command_interaction_data_option* opt = opts->array + 0;
+
+  // subtree
+  for (int i = 0; i < CMD_OPTS_DATA_SUBTREE_LEN; i++) {
+    if (opt->type != DISCORD_APPLICATION_OPTION_SUB_COMMAND_GROUP &&
+        opt->type != DISCORD_APPLICATION_OPTION_SUB_COMMAND) break;
+
+    const struct command_option* opt_def = get_opt_def(opt->name, opts_def);
+    data->subtree[i] = opt_def->name;
+
+    opts_def = &opt_def->options;
+    opts = opt->options;
+    if (opts == NULL || opts->size == 0 || opts->array == NULL) {
+      opt = NULL;
+    } else {
+      opt = opt->options->array + 0;
+    }
+  }
+
+  // copy over options
+  data->len = opts->size;
+  for (int i = 0; i < data->len; i++) {
+    data->arr[i].name = opts->array[i].name;
+    data->arr[i].value = opts->array[i].value;
+  }
+
+  return 0;
+}
+
+static const char*
+sanitize_discord_values(char* str, enum discord_application_command_option_types type) {
+  if (type == DISCORD_APPLICATION_OPTION_USER) {
+    // <@488335709883727882>
+    char* start = str + 2;
+    char* end = start;
+    while (*end != '>' && *end != '\0') end++;
+    *end = '\0';
+    return start;
+  }
+}
+
+// returns pointer to the first space in str. might point to \0
+// skips leading spaces
+// accounts for strings ("foo" or 'bar')
+static char*
+end_of_token(const char* str) {
+  const char* ptr = str;
+  while (str[0] == ' ') ptr++;
+
+  // set to \0, ", or '
+  char seeking_for = ' ';
+  if (ptr[0] == '"' || ptr[0] == '\'') {
+    seeking_for = ptr[0];
+    ptr++;
+  }
+
+  while (*ptr != seeking_for && *ptr != '\0') ptr++;
+
+  return (char*)ptr;
+}
+
+static int
+cli_command_options_data_get(struct command_options_data* data,
+                             enum command_id cmd_id,
+                             char* cmd,
+                             struct discord* client,
+                             const struct command_event* event) {
+  const struct command* cmd_def = &commands[cmd_id];
+
+  // skip command name
+  char* ptr = end_of_token(cmd);
+  if (*ptr == '\0') return 0;
+  *ptr = '\0';
+
+  // this string contains subcommands, flags, and args
+  const char* opts;
+  opts = ptr + 1;
+
+  // no options provided
+  while (*opts == ' ') opts++;
+  if (*opts == '\0') return 0;
+
+  // options *were* provided, continue
+  const struct command_options* opts_def = &cmd_def->options;
+
+  // make subcommand tree
+  for (int i = 0; i < CMD_OPTS_DATA_SUBTREE_LEN; i++) {
+    if (*opts == '-' || *opts == '\0') break;
+
+    const char* sub = opts;
+    char* end = end_of_token(sub);
+    bool is_last = (*end == '\0');
+    *end = '\0';
+
+    const struct command_option* opt_def = get_opt_def(sub, opts_def);
+    if (opt_def == NULL ||
+        (opt_def->type != DISCORD_APPLICATION_OPTION_SUB_COMMAND_GROUP &&
+         opt_def->type != DISCORD_APPLICATION_OPTION_SUB_COMMAND)) {
+      // undo string split
+      if (!is_last) *end = ' ';
+      break;
+    };
+
+    // at this point, we have verified that this *is* a subcommand
+    data->subtree[i] = opt_def->name;
+    opts_def = &opt_def->options;
+    opts = end + 1;
+  }
+
+  // now for options/flags/args
+
+  // we keep a pointer to the next required command option
+  // if a value is supplied without a --tack, then we assume it is this
+  // required option
+  // then, we change the pointer to either NULL or the next required option
+  const struct command_option* next_req = get_next_req(opts_def, NULL);
+
+  // next_req_detour is the same, except it's set for when we are expecting a
+  // value BECAUSE of a --tack
+  const struct command_option* next_req_detour = NULL;
+
+  while (*opts != '\0') {
+    while (*opts == ' ') opts++;
+
+    // if next_req_detour is set, prioritize that
+    if (next_req_detour != NULL) {
+      const char* str = opts;
+
+      char* end = end_of_token(opts);
+      if (*end == '\0') {
+        opts = end;
+      } else {
+        *end = '\0';
+        opts = end + 1;
+      }
+
+      if (*str == '\0') {
+        command_basic_response(client, event, true, "Invalid command options");
+        return 1;
+      }
+
+      const struct command_option* opt_def = next_req_detour;
+      next_req_detour = NULL;
+
+      str = sanitize_discord_values((char*)str, opt_def->type);
+      command_options_data_append(data, opt_def->name, str);
+      continue;
+    }
+
+    // -abc sets a, b, c to true
+    // -x could be a value
+    else if (opts[0] == '-' && opts[1] != '-') {
+      const char* str = opts + 1;
+
+      char* end = end_of_token(opts);
+      if (*end == '\0') {
+        opts = end;
+      } else {
+        *end = '\0';
+        opts = end + 1;
+      }
+
+      size_t len = end - str;
+      for (size_t i = 0; i < len; i++) {
+        char flag[2];
+        flag[0] = str[i];
+        flag[1] = '\0';
+        const struct command_option* opt_def = get_opt_def(flag, opts_def);
+        if (opt_def == NULL || opt_def->required || opt_def->optionally_required) {
+          command_basic_response(client, event, true, "Invalid command options");
+          return 1;
+        }
+
+        // it's a flag; set to true
+        if (opt_def->type == DISCORD_APPLICATION_OPTION_BOOLEAN) {
+          command_options_data_append(data, opt_def->name, "true");
+          continue;
+        }
+
+        // it's not a flag; set next_req_detour
+        next_req_detour = opt_def;
+      }
+      continue;
+    }
+
+    // --tack
+    // if it's a flag, we set to true
+    // otherwise, we set next_req_detour
+    else if (opts[0] == '-' && opts[1] == '-') {
+      const char* str = opts + 2;
+
+      char* end = end_of_token(opts);
+      if (*end == '\0') {
+        opts = end;
+      } else {
+        *end = '\0';
+        opts = end + 1;
+      }
+
+      const struct command_option* opt_def = get_opt_def(str, opts_def);
+      if (opt_def == NULL || opt_def->required || opt_def->optionally_required) {
+        command_basic_response(client, event, true, "Invalid command options");
+        return 1;
+      }
+
+      // it's a flag; set to true
+      if (opt_def->type == DISCORD_APPLICATION_OPTION_BOOLEAN) {
+        command_options_data_append(data, opt_def->name, "true");
+        continue;
+      }
+
+      // it's not a flag; set next_req_detour
+      next_req_detour = opt_def;
+
+      continue;
+    }
+
+    // fallback to next_req
+    else if (next_req != NULL) {
+      const char* str = opts;
+
+      char* end = end_of_token(opts);
+      if (*end == '\0') {
+        opts = end;
+      } else {
+        *end = '\0';
+        opts = end + 1;
+      }
+
+      if (*str == '\0') {
+        command_basic_response(client, event, true, "Invalid command options");
+        return 1;
+      }
+
+      const struct command_option* opt_def = next_req;
+      next_req = get_next_req(opts_def, next_req);
+
+      str = sanitize_discord_values((char*)str, opt_def->type);
+      command_options_data_append(data, opt_def->name, str);
+      continue;
+    }
+
+    // next_req is NULL, but opts are not done: error
+    else {
+      command_basic_response(client, event, true, "Invalid command options");
+      return 1;
+    }
+  }
+
+  return 0;
+}
+
+static int
+message_command_options_data_get(struct command_options_data* data,
+                                 enum command_id cmd_id,
+                                 const struct discord_message* msg,
+                                 struct discord* client,
+                                 const struct command_event* event) {
+  char* content = msg->content;
+
+  char* cli_cmd = content;
+  while (cli_cmd[0] == '!' || cli_cmd[0] == ' ') cli_cmd++;
+  if (cli_cmd[0] == '\0') return 0;
+
+  return cli_command_options_data_get(data, cmd_id, cli_cmd, client, event);
+}
+
+int
+command_options_data_get(struct command_options_data* data,
+                         enum command_id cmd_id,
+                         struct discord* client,
+                         const struct command_event* event) {
+  memset(data, 0, sizeof(data));
+
+  switch (event->type) {
+  case COMMAND_EVENT_DISCORD_SLASH:
+    return slash_command_options_data_get(data, cmd_id, event->data, client, event);
+
+  case COMMAND_EVENT_DISCORD_MESSAGE:
+    return message_command_options_data_get(data, cmd_id, event->data, client, event);
+
+  default:
+    log_error("command_options_data_get() called, but not as a slash or message");
+    return 1;
+  }
+}
+
+bool
+_get_command_sub(const struct command_event* event, const char* sub1, const char* sub2) {
+  if (sub1 == NULL && sub2 == NULL) {
+    if (event->opts.subtree[0] == NULL && event->opts.subtree[1] == NULL)
+      return true;
+  } else if (sub1 != NULL && sub2 == NULL) {
+    if (event->opts.subtree[0] == NULL) return false;
+    if (strcmp(event->opts.subtree[0], sub1) == 0) return true;
+  } else if (sub1 == NULL && sub2 != NULL) {
+    if (event->opts.subtree[1] == NULL) return false;
+    if (strcmp(event->opts.subtree[1], sub2) == 0) return true;
+  } else if (sub1 != NULL && sub2 != NULL) {
+    if (event->opts.subtree[0] == NULL ||
+        event->opts.subtree[1] == NULL) return false;
+    if (strcmp(event->opts.subtree[0], sub1) == 0 &&
+        strcmp(event->opts.subtree[1], sub2) == 0) return true;
+  }
+  return false;
+}
