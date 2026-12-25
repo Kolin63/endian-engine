@@ -137,7 +137,7 @@ generic_str_to_signed(const char* _str, int* err, const int64_t min, const int64
     x *= 10;
     x += mult * char_to_int(c);
 
-    if ((x != STRINT_MIN_I64 && llabs(x) < llabs(prev)) || x < min || x > max) {
+    if (((uint64_t)x != STRINT_MIN_I64 && llabs(x) < llabs(prev)) || x < min || x > max) {
       strint_err_set(err, STRINT_INT_OVERFLOW);
       return 0;
     }
@@ -188,7 +188,7 @@ str_to_i64(const char* str, int* err) {
 
 static inline char
 digit_to_char(unsigned int digit) {
-  assert(digit >= 0 && digit <= 9);
+  assert(digit <= 9);
   return '0' + digit;
 }
 
@@ -208,7 +208,7 @@ generic_unsigned_to_str(char* buf, uint64_t x, int first_exp) {
     if (next_digit == buf && x < STRINT_TEN_POW(exp)) continue;
 
     int digit = x / STRINT_TEN_POW(exp);
-    assert(digit >= 0 && digit <= 9);
+    assert(digit <= 9);
 
     *next_digit = digit_to_char(digit);
     next_digit++;
