@@ -153,7 +153,7 @@ command_response_slash(struct discord* client, const struct discord_interaction*
     .type = DISCORD_INTERACTION_CHANNEL_MESSAGE_WITH_SOURCE,
     .data = &(struct discord_interaction_callback_data){
       .content = (char*)response->content,
-      .embeds = (void*)response->embeds,
+      .embeds = (struct discord_embeds*)&response->embeds,
       .components = response->components,
       .attachments = response->attachments,
       .flags = response->flags,
@@ -176,7 +176,7 @@ command_response_message(struct discord* client, const struct discord_message* e
 
   struct discord_create_message params = {
     .content = (char*)response->content,
-    .embeds = (void*)response->embeds,
+    .embeds = (struct discord_embeds*)&response->embeds,
     .message_reference = ref,
     .components = response->components,
     .attachments = response->attachments,
