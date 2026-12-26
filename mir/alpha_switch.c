@@ -85,11 +85,11 @@ alpha_switch_dup_cases_but_without_prefix(struct alpha_switch* alpha, const char
 
     const char* without_prefix = it->val + prefix_len;
     alpha_switch_cases_append(
-        &alpha->cases,
-        (struct alpha_switch_case){
-          .val = strdup(without_prefix),
-          .buf = buf,
-        });
+      &alpha->cases,
+      (struct alpha_switch_case){
+        .val = strdup(without_prefix),
+        .buf = buf,
+      });
   }
 }
 

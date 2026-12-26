@@ -12,8 +12,8 @@
 
 static struct discord_application_command_option_choices*
 command_options_end_to_conc_fix_choices(
-    const struct discord_application_command_option_choices* choices,
-    enum discord_application_command_option_types type) {
+  const struct discord_application_command_option_choices* choices,
+  enum discord_application_command_option_types type) {
   if (type != DISCORD_APPLICATION_OPTION_STRING) return (void*)choices;
 
   struct discord_application_command_option_choices* ret = malloc(sizeof(struct discord_application_command_option_choices));
@@ -34,8 +34,8 @@ command_options_end_to_conc_fix_choices(
 
 static void
 command_options_end_to_conc_free_choices(
-    struct discord_application_command_option_choices* choices,
-    enum discord_application_command_option_types type) {
+  struct discord_application_command_option_choices* choices,
+  enum discord_application_command_option_types type) {
   if (type != DISCORD_APPLICATION_OPTION_STRING) return;
 
   for (int i = 0; i < choices->size; i++) {
@@ -112,11 +112,11 @@ command_create(const struct command* cmd, const struct command_event* event) {
   };
 
   discord_create_guild_application_command(
-      bot_get_global()->discord_bot,
-      app_id,
-      guild_id,
-      &discord_params,
-      NULL);
+    bot_get_global()->discord_bot,
+    app_id,
+    guild_id,
+    &discord_params,
+    NULL);
 
   discord_application_command_options_cleanup(discord_opts);
 
@@ -136,10 +136,10 @@ command_create_global(const struct command* cmd, const struct discord_ready* eve
   };
 
   discord_create_global_application_command(
-      bot_get_global()->discord_bot,
-      event->application->id,
-      &discord_params,
-      NULL);
+    bot_get_global()->discord_bot,
+    event->application->id,
+    &discord_params,
+    NULL);
 
   discord_application_command_options_cleanup(discord_opts);
 
@@ -194,24 +194,24 @@ command_basic_response(struct discord* client,
   switch (event->type) {
   case COMMAND_EVENT_DISCORD_SLASH: {
     return command_response_slash(
-        client, event->data,
-        &(struct command_response){
-          .content = (char*)msg,
-          .flags = ephemeral ? DISCORD_MESSAGE_EPHEMERAL : 0,
-        });
+      client, event->data,
+      &(struct command_response){
+        .content = (char*)msg,
+        .flags = ephemeral ? DISCORD_MESSAGE_EPHEMERAL : 0,
+      });
   }
   case COMMAND_EVENT_DISCORD_MESSAGE: {
     const struct discord_message* data = event->data;
     return command_response_message(
-        client, event->data,
-        &(struct command_response){
-          .content = (char*)msg,
-          .message_reference = &(struct discord_message_reference){
-            .message_id = data->id,
-            .channel_id = data->channel_id,
-            .guild_id = data->guild_id,
-          },
-        });
+      client, event->data,
+      &(struct command_response){
+        .content = (char*)msg,
+        .message_reference = &(struct discord_message_reference){
+          .message_id = data->id,
+          .channel_id = data->channel_id,
+          .guild_id = data->guild_id,
+        },
+      });
   }
   }
 }

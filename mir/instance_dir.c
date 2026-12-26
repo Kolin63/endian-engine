@@ -13,14 +13,14 @@ instance_dir_write(const char* instance_dir) {
   const char* path = END_REF_SRC_DIR "/ref/instance_dir.h";
 
   const char* prefix =
-      "\
+    "\
 #ifndef ENDIAN_REFLECTIONS_INSTANCE_DIR_H_\n\
 #define ENDIAN_REFLECTIONS_INSTANCE_DIR_H_\n\
 \n\
 #define INSTANCE_DIR \"";
 
   const char* postfix =
-      "\
+    "\
 \"\n\
 \n\
 #endif";
