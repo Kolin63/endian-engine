@@ -254,6 +254,7 @@ fileio_prettify_json(const char* json) {
   fpj.len = 0;
   fpj.cap = 2 * strlen(json);
   fpj.buf = malloc(fpj.cap + 1);
+  fpj.buf[0] = '\0';
 
   jsmntok_t* jsmn = fileio_read_json(json);
   if (jsmn == NULL) return NULL;
