@@ -75,7 +75,7 @@ struct command_event {
 
 struct command_response {
   const char* content;
-  const struct discord_embeds* embeds;
+  const struct discord_embeds embeds;
   struct discord_message_reference* message_reference;
   struct discord_components* components;
   struct discord_attachments* attachments;
