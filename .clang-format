@@ -10,3 +10,4 @@ SortIncludes:
 AllowShortEnumsOnASingleLine: True
 BreakAfterReturnType: AllDefinitions
 BracedInitializerIndentWidth: 2
+ContinuationIndentWidth: 2
