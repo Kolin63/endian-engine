@@ -275,7 +275,10 @@ reflection_foreach_gen(struct reflection_out* out,
 
   for (size_t i = 0; i < sf->len; i++) {
     mod_stack_global()->file = sf->arr[i].name;
-    error += reflection_foreach_perfile_gen(out, tokens, sf->arr + i);
+    if (reflection_foreach_perfile_gen(out, tokens, sf->arr + i) != 0) {
+      log_error(MOD_STACK_FMT "Could not generate reflection foreach for serial file", MOD_STACK_ARG);
+      error++;
+    }
   }
 
   return error;
@@ -296,9 +299,17 @@ reflection_out_gen(struct reflection_out* out, const struct serial_files* sf) {
       if (token->type != MIR_FOREACH_END) continue;
 
       foreach_block.len = token - foreach_block.arr;
-      error += reflection_foreach_gen(out, &foreach_block, sf);
+      if (reflection_foreach_gen(out, &foreach_block, sf) != 0) {
+        log_error(MOD_STACK_FMT "Could not generate reflection foreach for file", MOD_STACK_ARG);
+        error++;
+      }
+      mod_stack_global()->file = out->mir_file->name;
+
       alpha_switch_dup_cases_but_without_prefix(&out->alpha, "endian_");
-      error += alpha_switch_gen(&out->buf, &out->alpha);
+      if (alpha_switch_gen(&out->buf, &out->alpha) != 0) {
+        log_error(MOD_STACK_FMT "Could not generate alpha switch for file", MOD_STACK_ARG);
+        error++;
+      }
 
       alpha_switch_cleanup(&out->alpha);
       foreach_block.arr = NULL;
@@ -391,10 +402,19 @@ reflection_outs_gen(struct reflection_outs* out, const struct serial_files* sf) 
   int error = 0;
 
   for (size_t i = 0; i < out->len; i++) {
-    error += reflection_out_gen(out->arr + i, sf);
+    mod_stack_global()->file = out->arr[i].mir_file->name;
+    if (reflection_out_gen(out->arr + i, sf) != 0) {
+      log_error(MOD_STACK_FMT "Could not generate reflection for file", MOD_STACK_ARG);
+      error++;
+    }
   }
 
-  error += reflection_outs_write(out);
+  mod_stack_global()->file = NULL;
+
+  if (reflection_outs_write(out) != 0) {
+    log_error("Could not write reflection files");
+    error++;
+  }
 
   return error;
 }
@@ -407,9 +427,7 @@ reflection_cleanup(struct reflection* ref) {
 
 int
 reflection_gen(struct reflection* ref, const struct serial_files* sf) {
-  int error = 0;
-  error += reflection_outs_gen(&ref->files, sf);
-  return error;
+  return reflection_outs_gen(&ref->files, sf);
 }
 
 void
