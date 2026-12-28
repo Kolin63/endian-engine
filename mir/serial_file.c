@@ -140,9 +140,6 @@ serial_file_load(struct serial_file* s, const char* mod, const char* ns, const c
 
   if (serial_file_tags_fillout(&s->tags, file) != 0) {
     log_error(MOD_STACK_FMT "could not parse file", MOD_STACK_ARG);
-    free(s->mod);
-    free(s->ns);
-    free(s->name);
     return 1;
   }
 
