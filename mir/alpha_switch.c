@@ -204,4 +204,6 @@ alpha_switch_gen(struct mirror_strings* buf, struct alpha_switch* alpha) {
   alpha_switch_gen_sub(buf, alpha, &matches, 0);
 
   alpha_switch_matches_cleanup(&matches);
+
+  return 0;
 }

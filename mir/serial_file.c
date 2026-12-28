@@ -132,8 +132,6 @@ serial_file_load(struct serial_file* s, const char* mod, const char* ns, const c
   s->tags.len = 0;
   s->tags.cap = 0;
 
-  if (strncmp(mod_stack_global()->file, "template.", 9) == 0) return 1;
-
   FILE* file = fopen(file_path, "r");
 
   if (!file) {
