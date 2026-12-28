@@ -17,7 +17,6 @@ void
 serial_file_tag_cleanup(struct serial_file_tag* x) {
   if (x == NULL) return;
   if (x->id != NULL) free(x->id);
-  if (x->data != NULL) free(x->data);
   if (x->buf != NULL) free(x->buf);
 }
 
@@ -47,14 +46,14 @@ serial_file_tag_get_param(char* line) {
 }
 
 int
-serial_file_tags_fillout(struct serial_file_tags* tags, FILE* file) {
+serial_file_tags_fillout(struct serial_file* sf, FILE* file) {
   int error = 0;
 
+  struct serial_file_tags* tags = &sf->tags;
   char* line = malloc(LINE_BUF_SIZE);
 
   while (1) {
     char* tag_id = NULL;
-    char* data = NULL;
     char* buf;
 
     if (fgets(line, LINE_BUF_SIZE, file) == NULL) break;
@@ -64,6 +63,17 @@ serial_file_tags_fillout(struct serial_file_tags* tags, FILE* file) {
       tag_id = malloc(strlen(str) + 1);
       strcpy(tag_id, str);
       if (tag_id[0] == '\0') log_warn(MOD_STACK_FMT "mirror tag has no id", MOD_STACK_ARG);
+    } else if (strncmp(line, "#mir_data", 9) == 0) {
+      const char* str = serial_file_tag_get_param(line);
+      if (sf->data != NULL) {
+        log_warn(MOD_STACK_FMT "overriding previous tag data", MOD_STACK_ARG);
+        free(sf->data);
+      }
+      if (str[0] == '\0') log_warn(MOD_STACK_FMT "empty tag data", MOD_STACK_ARG);
+      sf->data = strdup(str);
+
+      // continue since we are not inside of a tag block
+      continue;
     } else {
       continue;
     }
@@ -79,14 +89,10 @@ serial_file_tags_fillout(struct serial_file_tags* tags, FILE* file) {
       } else if (strncmp(line, "#mir_tag_end", 12) == 0) {
         break;
       } else if (strncmp(line, "#mir_tag_data", 13) == 0) {
-        const char* str = serial_file_tag_get_param(line);
-        if (data != NULL) {
-          log_warn(MOD_STACK_FMT "overriding previous tag data", MOD_STACK_ARG);
-          free(data);
-        }
-        if (str[0] == '\0') log_warn(MOD_STACK_FMT "empty tag data", MOD_STACK_ARG);
-        data = malloc(strlen(str) + 1);
-        strcpy(data, str);
+        log_error(MOD_STACK_FMT "#mir_tag_data is deprecated", MOD_STACK_ARG);
+        error++;
+      } else if (strncmp(line, "#mir_data", 9) == 0) {
+        log_warn(MOD_STACK_FMT "#mir_data inside of tag block, ignoring", MOD_STACK_ARG);
       } else {
         buf_size += strlen(line);
         buf = realloc(buf, buf_size);
@@ -99,7 +105,6 @@ serial_file_tags_fillout(struct serial_file_tags* tags, FILE* file) {
     struct serial_file_tag* tag = &tags->arr[tags->len - 1];
 
     tag->id = tag_id;
-    tag->data = data;
     tag->buf = buf;
   }
   free(line);
@@ -113,6 +118,7 @@ serial_file_cleanup(struct serial_file* x) {
   if (x->mod != NULL) free(x->mod);
   if (x->ns != NULL) free(x->ns);
   if (x->name != NULL) free(x->name);
+  if (x->data != NULL) free(x->data);
   serial_file_tags_cleanup(&x->tags);
 }
 
@@ -121,6 +127,7 @@ serial_file_load(struct serial_file* s, const char* mod, const char* ns, const c
   s->mod = NULL;
   s->ns = NULL;
   s->name = NULL;
+  s->data = NULL;
   s->tags.arr = NULL;
   s->tags.len = 0;
   s->tags.cap = 0;
@@ -138,7 +145,7 @@ serial_file_load(struct serial_file* s, const char* mod, const char* ns, const c
   s->ns = strdup(ns);
   s->name = strdup(file_name);
 
-  if (serial_file_tags_fillout(&s->tags, file) != 0) {
+  if (serial_file_tags_fillout(s, file) != 0) {
     log_error(MOD_STACK_FMT "could not parse file", MOD_STACK_ARG);
     return 1;
   }

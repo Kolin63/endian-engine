@@ -1,3 +1,5 @@
+#mir_data cmd
+
 // https://docs.discord.com/developers/interactions/application-commands
 
 #mir_tag_start PREPROC
@@ -6,7 +8,6 @@
 #mir_tag_end
 
 #mir_tag_start command
-#mir_tag_data cmd
 (struct command){
   .type = DISCORD_APPLICATION_CHAT_INPUT,
   .name = "cmd",
@@ -179,7 +180,6 @@ cmd_rm_cb(struct discord* client, const struct command_event* event) {
 
 // void (struct discord* client, const struct command_event* event)
 #mir_tag_start command_cb
-#mir_tag_data cmd
 {
   GET_COMMAND_OPTIONS(event) {
     GET_COMMAND_SUB("make", NULL) {
