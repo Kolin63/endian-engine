@@ -33,6 +33,17 @@ void
 alpha_switch_fillout(struct alpha_switch* alpha, const char* buf) {
   int mod = alpha->escapes_encountered % 5;
 
+  if (buf == NULL) {
+    log_error("alpha_switch_fillout: NULL buf");
+    alpha->error++;
+    return;
+  }
+
+  if (alpha->error != 0) {
+    log_error("Alpha switch has errors; refusing to continue fillout");
+    return;
+  }
+
   switch (mod) {
   case 0:
     break;
@@ -170,6 +181,11 @@ alpha_switch_gen_sub(struct mirror_strings* buf, const struct alpha_switch* alph
 int
 alpha_switch_gen(struct mirror_strings* buf, struct alpha_switch* alpha) {
   if (alpha->escapes_encountered == 0) return 0;
+
+  if (alpha->error != 0) {
+    log_error("Alpha switch has errors");
+    return alpha->error;
+  }
 
   if (alpha->escapes_encountered % 5 != 0) {
     log_error("Incomplete alpha switch");

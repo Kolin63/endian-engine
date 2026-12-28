@@ -21,6 +21,7 @@ struct alpha_switch {
   struct alpha_switch_cases cases;
   struct mirror_strings def;
   char* const* buf;
+  int error;
 };
 
 void alpha_switch_case_cleanup(struct alpha_switch_case* alpha);

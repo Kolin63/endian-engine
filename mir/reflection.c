@@ -216,18 +216,19 @@ reflection_foreach_pertoken_gen(struct reflection_out* out,
     break;
   }
 
-  if (line == NULL) return error;
-
   if (out->alpha.escapes_encountered > 0) {
     alpha_switch_fillout(&out->alpha, line);
+    if (line == NULL) return error;
     free(line);
   } else if (foreach_line->in == true) {
+    if (line == NULL) return error;
     for (size_t buf_i = 0; buf_i < foreach_line->buf.len; buf_i++) {
       struct mirror_strings* buf = foreach_line->buf.arr + buf_i;
       mirror_strings_append(buf, strdup(line));
     }
     free(line);
   } else {
+    if (line == NULL) return error;
     mirror_strings_append(&out->buf, line);
   }
 
