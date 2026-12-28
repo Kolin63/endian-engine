@@ -51,8 +51,8 @@ ENDVEC_DECLARE(mirrors, struct mirror);
 
 void mirror_cleanup(struct mirror* m);
 int mirror_from_json(struct mirror* m, const jsmntok_t* jsmn, const char* json);
-void mirror_load(struct mirror* mir, const char* file_path);
-void mirror_load_from_str(struct mirror* mir, const char* str);
+int mirror_load(struct mirror* mir, const char* file_path);
+int mirror_load_from_str(struct mirror* mir, const char* str);
 
 void mirrors_cleanup(struct mirrors* arr);
 

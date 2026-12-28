@@ -330,39 +330,43 @@ mirror_from_json(struct mirror* m, const jsmntok_t* jsmn, const char* json) {
   return error;
 }
 
-void
+int
 mirror_load_from_str(struct mirror* mir, const char* str) {
   mir->id = NULL;
 
   jsmntok_t* jsmn = fileio_read_json(str);
 
-  if (mirror_from_json(mir, jsmn, str) != 0) {
+  int err = mirror_from_json(mir, jsmn, str);
+  if (err != 0) {
     mirror_cleanup(mir);
     free(jsmn);
-    return;
+    return err;
   }
 
   free(jsmn);
 
   log_info("Loading mirror %s", mir->id);
+
+  return err;
 }
 
-void
+int
 mirror_load(struct mirror* mir, const char* file_path) {
   mir->id = NULL;
 
-  if (strcmp(mod_stack_global()->file, "template.json") == 0) return;
+  if (strcmp(mod_stack_global()->file, "template.json") == 0) return 0;
 
   FILE* file = fopen(file_path, "r");
 
   if (!file) {
     log_error(MOD_STACK_FMT "Could not open mirror file (%s)", MOD_STACK_ARG, file_path);
-    return;
+    return 1;
   }
 
   char* json = fileio_read_all(file);
   fclose(file);
 
-  mirror_load_from_str(mir, json);
+  int err = mirror_load_from_str(mir, json);
   free(json);
+  return err;
 }

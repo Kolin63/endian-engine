@@ -126,8 +126,8 @@ ENDVEC_STATIC(mirror_and_serial_files_arr, struct mirror_and_serial_files,
 static void
 mirror_and_serial_files_load_mirror(struct mirror_and_serial_files_arr* mir_sf_arr, const char* path) {
   struct mirror mir = {};
-  mirror_load(&mir, path);
-  if (mir.id == NULL) return;
+  int err = mirror_load(&mir, path);
+  if (err != 0) return;
 
   for (size_t i = 0; i < mir_sf_arr->len; i++) {
     if (strcmp(mir.id, mir_sf_arr->arr[i].mir.id) == 0) {
