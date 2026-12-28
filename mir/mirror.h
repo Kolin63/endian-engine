@@ -37,6 +37,7 @@ ENDVEC_DECLARE(mirror_format_tokens, struct mirror_format_token);
 
 struct mirror_file {
   char* name;
+  bool greedy;  // inherited from parent mirror
   struct mirror_format_tokens tokens;
 };
 
@@ -44,6 +45,7 @@ ENDVEC_DECLARE(mirror_files, struct mirror_file);
 
 struct mirror {
   char* id;
+  bool greedy;
   struct mirror_files files;
 };
 

@@ -253,7 +253,7 @@ reflection_foreach_perfile_gen(struct reflection_out* out,
       }
     }
     if (sf_tag_block == NULL) {
-      return error;
+      sf_tag_block = &(struct serial_file_tag){.id = (char*)tag, .buf = (char*)""};
     }
   }
 

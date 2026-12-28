@@ -318,6 +318,11 @@ mirror_from_json(struct mirror* m, const jsmntok_t* jsmn, const char* json) {
     if (strcmp(iter.key, "id") == 0) {
       END_JSON_CHECK_STRING(iter);
       m->id = jsmn_iterator_get_string_heap(json, iter.val);
+    } else if (strcmp(iter.key, "greedy") == 0) {
+      END_JSON_CHECK_BOOL(iter);
+      char str[2];
+      jsmn_iterator_get_string(str, sizeof(str), json, iter.val);
+      m->greedy = str[0] == 't';
     } else if (strcmp(iter.key, "files") == 0) {
       END_JSON_CHECK_ARRAY(iter);
       error += mirror_files_from_json(&m->files, iter.val, json);
@@ -327,12 +332,17 @@ mirror_from_json(struct mirror* m, const jsmntok_t* jsmn, const char* json) {
     }
   }
 
+  for (size_t i = 0; i < m->files.len; i++) {
+    m->files.arr[i].greedy = m->greedy;
+  }
+
   return error;
 }
 
 int
 mirror_load_from_str(struct mirror* mir, const char* str) {
   mir->id = NULL;
+  mir->greedy = false;
 
   jsmntok_t* jsmn = fileio_read_json(str);
 
@@ -352,8 +362,6 @@ mirror_load_from_str(struct mirror* mir, const char* str) {
 
 int
 mirror_load(struct mirror* mir, const char* file_path) {
-  mir->id = NULL;
-
   if (strcmp(mod_stack_global()->file, "template.json") == 0) return 0;
 
   FILE* file = fopen(file_path, "r");
