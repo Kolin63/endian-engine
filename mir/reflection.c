@@ -217,6 +217,7 @@ reflection_foreach_pertoken_gen(struct reflection_out* out,
   }
 
   if (out->alpha.escapes_encountered > 0) {
+    if (token->type == MIR_ALPHA_SWITCH) return error;
     alpha_switch_fillout(&out->alpha, line);
     if (line == NULL) return error;
     free(line);
