@@ -117,21 +117,21 @@ reflection_foreach_pertoken_gen(struct reflection_out* out,
     break;
 
   case MIR_DATA:
-    if (sf_tag_block == NULL) {
-      log_error(MOD_STACK_FMT "mirror requesting tag data outside of a foreach block", MOD_STACK_ARG);
+    if (sf->data == NULL) {
+      log_error(MOD_STACK_FMT "mirror requesting data, but data is NULL", MOD_STACK_ARG);
       error++;
       break;
     }
-    line = strdup(sf_tag_block->data);
+    line = strdup(sf->data);
     break;
 
   case MIR_DATA_CAPS:
-    if (sf_tag_block == NULL) {
-      log_error(MOD_STACK_FMT "mirror requesting tag data outside of a foreach block", MOD_STACK_ARG);
+    if (sf->data == NULL) {
+      log_error(MOD_STACK_FMT "mirror requesting data, but data is NULL", MOD_STACK_ARG);
       error++;
       break;
     }
-    line = strcaps(sf_tag_block->data);
+    line = strcaps(sf->data);
     break;
 
   case MIR_MOD:
