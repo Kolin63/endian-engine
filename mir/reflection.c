@@ -281,7 +281,7 @@ reflection_foreach_gen(struct reflection_out* out,
   int error = 0;
 
   for (size_t i = 0; i < sf->len; i++) {
-    mod_stack_global()->file = out->mir_file->name;
+    mod_stack_global()->file = sf->arr[i].name;
     if (reflection_foreach_perfile_gen(out, tokens, sf->arr + i) != 0) {
       log_error(MOD_STACK_FMT "Could not generate reflection foreach for serial file", MOD_STACK_ARG);
       error++;
