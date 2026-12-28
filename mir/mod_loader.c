@@ -14,17 +14,20 @@
 #include "instance_dir.h"
 #include "linker.h"
 
+static int mod_dir_load_error = 0;
 #define mod_dir_load(pre_path, path, func)                            \
   {                                                                   \
+    mod_dir_load_error = 0;                                           \
     char* fullpath = malloc(strlen(pre_path) + 1 + strlen(path) + 1); \
     strcpy(fullpath, pre_path);                                       \
     strcat(fullpath, "/" path);                                       \
     if (fileio_ensure_dir_exists(fullpath) != 0) {                    \
       log_error("Could not make directory %s", fullpath);             \
-      assert(false);                                                  \
+      mod_dir_load_error = 1;                                         \
+    } else {                                                          \
+      dir_load(fullpath, func);                                       \
+      free(fullpath);                                                 \
     }                                                                 \
-    dir_load(fullpath, func);                                         \
-    free(fullpath);                                                   \
   }
 
 // serial file linked list. we first put all of the serial files in here so that
@@ -123,23 +126,22 @@ mirror_and_serial_files_cleanup(struct mirror_and_serial_files* x) {
 ENDVEC_STATIC(mirror_and_serial_files_arr, struct mirror_and_serial_files,
               mirror_and_serial_files_cleanup(arr->arr + i));
 
-static void
+static int
 mirror_and_serial_files_load_mirror(struct mirror_and_serial_files_arr* mir_sf_arr, const char* path) {
   struct mirror mir = {};
-  int err = mirror_load(&mir, path);
-  if (err != 0) return;
+  if (mirror_load(&mir, path) != 0) return 1;
 
   for (size_t i = 0; i < mir_sf_arr->len; i++) {
     if (strcmp(mir.id, mir_sf_arr->arr[i].mir.id) == 0) {
       log_error(MOD_STACK_FMT "Mirror %s already exists", MOD_STACK_ARG, mir.id);
-      return;
+      return 1;
     }
   }
 
   mirror_and_serial_files_arr_append(mir_sf_arr, (struct mirror_and_serial_files){.mir = mir});
 }
 
-static void
+static int
 mirror_and_serial_files_reflect(struct mirror_and_serial_files_arr* mir_sf_arr) {
   for (size_t i = 0; i < mir_sf_arr->len; i++) {
     struct mirror_and_serial_files* it = mir_sf_arr->arr + i;
@@ -149,60 +151,72 @@ mirror_and_serial_files_reflect(struct mirror_and_serial_files_arr* mir_sf_arr) 
 
     struct reflection ref;
     reflection_init(&ref, &it->mir);
-    reflection_gen(&ref, &sf_arr);
+    int err = reflection_gen(&ref, &sf_arr);
     reflection_cleanup(&ref);
 
     serial_files_cleanup(&sf_arr);
+
+    if (err != 0) return err;
   }
 }
 
-static void
+static int
 mod_loader_mod_ns_data_dir_load(struct sflink_head* sfs, const char* file_path, const char* file_name) {
   struct serial_file sf = {};
-  int err = serial_file_load(&sf, mod_stack_global()->mod, mod_stack_global()->ns, file_path, file_name);
-
-  if (err != 0) {
-    serial_file_cleanup(&sf);
-    return;
-  }
+  if (serial_file_load(&sf, mod_stack_global()->mod, mod_stack_global()->ns, file_path, file_name) != 0)
+    return 1;
 
   if (sflink_add(sfs, sf) == NULL) {
     serial_file_cleanup(&sf);
+    return 1;
   }
 }
 
-static void
+static int
 mod_loader_mod_ns_data_load(struct mirror_and_serial_files_arr* mir_sf_arr, const char* file_path, const char* file_name) {
+  int err = 0;
+
   for (size_t i = 0; i < mir_sf_arr->len; i++) {
     struct mirror_and_serial_files* mir_sf = mir_sf_arr->arr + i;
 
     if (strcmp(mir_sf->mir.id, file_name) != 0) continue;
     mod_dir_load(file_path, "", mod_stack_global()->file = file_name; mod_loader_mod_ns_data_dir_load(&mir_sf->sfs, file_path, file_name));
+    err += mod_dir_load_error;
   }
+
+  return err;
 }
 
-static void
+static int
 mod_loader_mod_ns_load(struct mirror_and_serial_files_arr* mir_sf_arr, const char* file_path) {
   mod_dir_load(file_path, "", mod_loader_mod_ns_data_load(mir_sf_arr, file_path, file_name));
+  return mod_dir_load_error;
 }
 
-static void
+static int
 mod_loader_mod_load(struct mirror_and_serial_files_arr* mir_sf_arr, const char* mod_path) {
+  int err = 0;
+
   log_info("Loading mod %s", mod_stack_global()->mod);
 
   mod_dir_load(mod_path, "mirrors",
                mod_stack_global()->file = file_name;
                mirror_and_serial_files_load_mirror(mir_sf_arr, file_path));
+  err += mod_dir_load_error;
 
   mod_stack_global()->file = "";
 
   mod_dir_load(mod_path, "data", mod_stack_global()->ns = file_name; mod_loader_mod_ns_load(mir_sf_arr, file_path));
+  err += mod_dir_load_error;
 
   mod_stack_global()->ns = "";
   mod_dir_load(mod_path, "src", linker_link(file_path, "ref/include", mod_stack_global()->mod, file_name));
+  err += mod_dir_load_error;
+
+  return err;
 }
 
-void
+int
 mod_loader_load_mods() {
 #ifndef END_REF_INSTANCE
   static_assert(false, "you must do: cmake . -DEND_INSTANCE=foo");
@@ -211,13 +225,15 @@ mod_loader_load_mods() {
   static_assert(false, "src dir is not defined!!! it's cmake's fault, not yours");
 #endif
 
+  int err = 0;
+
   if (fileio_ensure_dir_exists(END_REF_SRC_DIR "/ref") != 0 ||
       fileio_ensure_dir_exists(END_REF_SRC_DIR "/ref/include") != 0 ||
       fileio_ensure_dir_exists(END_REF_SRC_DIR "/ref/include/ref") != 0 ||
       fileio_ensure_dir_exists(END_REF_SRC_DIR "/ref/include/engine") != 0 ||
       fileio_ensure_dir_exists(END_REF_SRC_DIR "/ref/include/engine/ref") != 0) {
     log_error("Could not make hardlink directories");
-    return;
+    return 1;
   }
 
   log_info("Loading mods!");
@@ -226,26 +242,31 @@ mod_loader_load_mods() {
 
   if (fileio_ensure_dir_exists(END_REF_INSTANCE) != 0) {
     log_error("Could not make instance dir");
-    return;
+    return 1;
   }
 
-  instance_dir_write(instance_dir);
+  if (instance_dir_write(instance_dir) != 0) return 1;
 
   mod_dir_load(END_REF_SRC_DIR, "src", linker_link_headers_only(file_path, "ref/include", "engine", file_name));
+  if (mod_dir_load_error != 0) return err;
 
   struct mirror_and_serial_files_arr mir_sf_arr = {};
 
   mod_stack_global()->mod = "engine";
   mod_loader_mod_load(&mir_sf_arr, END_REF_SRC_DIR "/mir/engine");
+  if (mod_dir_load_error != 0) return err;
 
   mod_dir_load(instance_dir, "mods", mod_stack_global()->mod = file_name; mod_loader_mod_load(&mir_sf_arr, file_path));
+  if (mod_dir_load_error != 0) return err;
 
   mod_dir_load(END_REF_SRC_DIR, "ref", linker_link_headers_only(file_path, "ref/include", "ref", file_name));
+  if (mod_dir_load_error != 0) return err;
   mod_dir_load(END_REF_SRC_DIR, "ref", linker_link_headers_only(file_path, "ref/include/engine", "ref", file_name));
+  if (mod_dir_load_error != 0) return err;
 
   mod_stack_global()->mod = "engine";
   mod_stack_global()->ns = "ref";
-  mirror_and_serial_files_reflect(&mir_sf_arr);
+  if (mirror_and_serial_files_reflect(&mir_sf_arr) != 0) return 1;
 
   mirror_and_serial_files_arr_cleanup(&mir_sf_arr);
 
