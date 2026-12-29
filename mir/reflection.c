@@ -342,8 +342,6 @@ reflection_out_gen(struct reflection_out* out, const struct serial_files* sf) {
     }
   }
 
-  mirror_strings_remove_backslashes(&out->buf);
-
   return error;
 }
 

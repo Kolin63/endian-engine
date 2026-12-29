@@ -138,9 +138,8 @@ alpha_switch_gen_sub(struct mirror_strings* buf, const struct alpha_switch* alph
     char char_str[4];
     if (c == 0) {
       char_str[0] = '\\';
-      char_str[1] = '\\';
-      char_str[2] = '0';
-      char_str[3] = '\0';
+      char_str[1] = '0';
+      char_str[2] = '\0';
     } else {
       char_str[0] = c;
       char_str[1] = '\0';
