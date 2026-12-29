@@ -8,26 +8,16 @@
 static bool
 dfmt_time_type_validate(enum dfmt_time_type x) {
   switch (x) {
-  case DFMT_LONG_DATETIME:
-    return true;
-  case DFMT_SHORT_DATETIME:
-    return true;
-  case DFMT_LONG_DATE:
-    return true;
-  case DFMT_SHORT_DATE:
-    return true;
-  case DFMT_SHORT_TIME:
-    return true;
-  case DFMT_LONG_TIME:
-    return true;
-  case DFMT_RELATIVE_TIME:
-    return true;
-  case DFMT_SHORT_DATETIME_SLASH:
-    return true;
-  case DFMT_LONG_DATETIME_SLASH:
-    return true;
-  default:
-    return false;
+  case DFMT_LONG_DATETIME:        return true;
+  case DFMT_SHORT_DATETIME:       return true;
+  case DFMT_LONG_DATE:            return true;
+  case DFMT_SHORT_DATE:           return true;
+  case DFMT_SHORT_TIME:           return true;
+  case DFMT_LONG_TIME:            return true;
+  case DFMT_RELATIVE_TIME:        return true;
+  case DFMT_SHORT_DATETIME_SLASH: return true;
+  case DFMT_LONG_DATETIME_SLASH:  return true;
+  default:                        return false;
   }
 }
 

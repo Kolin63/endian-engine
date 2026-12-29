@@ -5,9 +5,15 @@ PointerAlignment: Left
 IndentCaseLabels: False
 ColumnLimit: 0
 AllowShortIfStatementsOnASingleLine: AllIfsAndElse
+AllowShortCaseLabelsOnASingleLine: True
 SortIncludes:
   Enabled: False
 AllowShortEnumsOnASingleLine: True
 BreakAfterReturnType: AllDefinitions
 BracedInitializerIndentWidth: 2
 ContinuationIndentWidth: 2
+AlignConsecutiveShortCaseStatements:
+  Enabled: true
+  AcrossEmptyLines: true
+  AcrossComments: true
+  AlignCaseColons: false

@@ -97,23 +97,12 @@ fpjcat(struct fpj* fpj, const char* cat) {
 static void
 fpj_indent(struct fpj* fpj, int indent) {
   switch (indent) {
-  case 0:
-    return;
-  case 1:
-    fpjcat(fpj, "  ");
-    return;
-  case 2:
-    fpjcat(fpj, "    ");
-    return;
-  case 3:
-    fpjcat(fpj, "      ");
-    return;
-  case 4:
-    fpjcat(fpj, "        ");
-    return;
-  case 5:
-    fpjcat(fpj, "          ");
-    return;
+  case 0:  return;
+  case 1:  fpjcat(fpj, "  "); return;
+  case 2:  fpjcat(fpj, "    "); return;
+  case 3:  fpjcat(fpj, "      "); return;
+  case 4:  fpjcat(fpj, "        "); return;
+  case 5:  fpjcat(fpj, "          "); return;
   default: {
     size_t spaces_n = 2 * indent;
     char* spaces = malloc(spaces_n + 1);
