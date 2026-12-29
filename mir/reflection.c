@@ -48,14 +48,19 @@ static void
 foreach_line_gather_lines(struct foreach_line_data* foreach_line, const struct serial_file_tag* sf_tag_block) {
   char* buf = strdup(sf_tag_block->buf);
   char* line_start = buf;
-  for (char* ptr = buf; *line_start != '\0'; ptr++) {
-    if (*ptr == '\n') {
+
+  char* ptr = buf;
+  while (true) {
+    if (*ptr == '\n' || *ptr == '\0') {
+      bool should_break = *ptr == '\0';
       *ptr = '\0';
       mirror_strings_append(&foreach_line->lines, strdup(line_start));
       mirror_strings_arr_append(&foreach_line->buf, (struct mirror_strings){});
+      if (should_break) break;
       ptr++;
       line_start = ptr;
     }
+    ptr++;
   }
   free(buf);
 }
@@ -225,9 +230,9 @@ reflection_foreach_pertoken_gen(struct reflection_out* out,
     if (line == NULL) return error;
     for (size_t buf_i = 0; buf_i < foreach_line->buf.len; buf_i++) {
       struct mirror_strings* buf = foreach_line->buf.arr + buf_i;
-      mirror_strings_append(buf, strdup(line));
+      char* new = buf_i == 0 ? line : strdup(line);
+      mirror_strings_append(buf, new);
     }
-    free(line);
   } else {
     if (line == NULL) return error;
     mirror_strings_append(&out->buf, line);
@@ -276,7 +281,7 @@ reflection_foreach_gen(struct reflection_out* out,
   int error = 0;
 
   for (size_t i = 0; i < sf->len; i++) {
-    mod_stack_global()->file = sf->arr[i].name;
+    mod_stack_global()->file = out->mir_file->name;
     if (reflection_foreach_perfile_gen(out, tokens, sf->arr + i) != 0) {
       log_error(MOD_STACK_FMT "Could not generate reflection foreach for serial file", MOD_STACK_ARG);
       error++;
