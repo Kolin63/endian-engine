@@ -221,9 +221,9 @@ command_response(struct discord* client, const struct command_event* event,
                  const struct command_response* response) {
   switch (event->type) {
   case COMMAND_EVENT_DISCORD_SLASH:
-    command_response_slash(client, event->data, response);
+    return command_response_slash(client, event->data, response);
   case COMMAND_EVENT_DISCORD_MESSAGE:
-    command_response_message(client, event->data, response);
+    return command_response_message(client, event->data, response);
   }
 }
 
