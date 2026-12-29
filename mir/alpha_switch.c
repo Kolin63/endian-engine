@@ -53,7 +53,8 @@ alpha_switch_fillout(struct alpha_switch* alpha, const char* buf) {
     alpha->switch_on = strdup(buf);
     {
       size_t len = strlen(alpha->switch_on);
-      if (alpha->switch_on[len - 1] == '\n') alpha->switch_on[len - 1] = '\0';
+      if (alpha->switch_on[len - 1] == '\n')
+        alpha->switch_on[len - 1] = '\0';
     }
     break;
   case 2:
