@@ -245,7 +245,9 @@ reflection_foreach_perfile_gen(struct reflection_out* out,
   const char* tag = tokens->arr[-1].buf;
 
   struct serial_file_tag* sf_tag_block = NULL;
-  if (tag != NULL) {
+  if (strcmp(tag, "FILE") == 0) {
+    sf_tag_block = &(struct serial_file_tag){.id = (char*)"FILE", .buf = (char*)""};
+  } else if (tag != NULL) {
     for (size_t i = 0; i < sf->tags.len; i++) {
       if (strcmp(tag, sf->tags.arr[i].id) == 0) {
         sf_tag_block = sf->tags.arr + i;
