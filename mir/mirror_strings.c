@@ -12,37 +12,6 @@ ENDVEC_DEFINE(mirror_strings, char*, char* str = arr->arr[i]; if (str != NULL) f
 ENDVEC_DEFINE(mirror_strings_arr, struct mirror_strings, mirror_strings_cleanup(arr->arr + i));
 
 void
-mirror_strings_remove_backslashes(struct mirror_strings* arr) {
-  for (size_t j = 0; j < arr->len; j++) {
-    char* str = arr->arr[j];
-    if (str == NULL) continue;
-
-    const size_t len = strlen(str);
-
-    char* buf = malloc(len + 1);
-    strcpy(buf, str);
-    char* ptr = buf;
-
-    bool escape = false;
-    for (size_t i = 0; i < len; i++) {
-      if (str[i] == '\\' && escape == false) {
-        escape = true;
-        continue;
-      }
-
-      escape = false;
-
-      *ptr = str[i];
-      ptr++;
-    }
-
-    *ptr = '\0';
-    strcpy(str, buf);
-    free(buf);
-  }
-}
-
-void
 mirror_strings_append_newline_to_all(struct mirror_strings* arr) {
   for (size_t i = 0; i < arr->len; i++) {
     if (arr->arr[i] == NULL) continue;

@@ -305,26 +305,6 @@ mirror_from_json(struct mirror* m, const jsmntok_t* jsmn, const char* json) {
 }
 
 int
-mirror_load_from_str(struct mirror* mir, const char* str) {
-  mir->id = NULL;
-
-  jsmntok_t* jsmn = fileio_read_json(str);
-
-  int err = mirror_from_json(mir, jsmn, str);
-  if (err != 0) {
-    mirror_cleanup(mir);
-    free(jsmn);
-    return err;
-  }
-
-  free(jsmn);
-
-  log_info("Loading mirror %s", mir->id);
-
-  return err;
-}
-
-int
 mirror_load(struct mirror* mir, const char* file_path) {
   mir->id = NULL;
 
@@ -340,7 +320,19 @@ mirror_load(struct mirror* mir, const char* file_path) {
   char* json = fileio_read_all(file);
   fclose(file);
 
-  int err = mirror_load_from_str(mir, json);
+  jsmntok_t* jsmn = fileio_read_json(json);
+
+  int err = mirror_from_json(mir, jsmn, json);
+
+  free(jsmn);
   free(json);
+
+  if (err != 0) {
+    mirror_cleanup(mir);
+    return err;
+  }
+
+  log_info("Loading mirror %s", mir->id);
+
   return err;
 }
