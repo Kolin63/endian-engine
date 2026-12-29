@@ -100,6 +100,10 @@ serial_file_tags_fillout(struct serial_file* sf, FILE* file) {
       }
     }
 
+    // remove trailing newline
+    if (buf_size >= 2 && buf[buf_size - 2] == '\n')
+      buf[buf_size - 2] = '\0';
+
     serial_file_tags_append(tags, (struct serial_file_tag){});
 
     struct serial_file_tag* tag = &tags->arr[tags->len - 1];
