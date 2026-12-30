@@ -74,6 +74,9 @@ serial_file_tags_fillout(struct serial_file* sf, FILE* file) {
 
       // continue since we are not inside of a tag block
       continue;
+    } else if (strncmp(line, "#mir_tag_data", 13) == 0) {
+      log_error(MOD_STACK_FMT "#mir_tag_data is deprecated", MOD_STACK_ARG);
+      error++;
     } else {
       continue;
     }
