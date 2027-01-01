@@ -17,9 +17,9 @@
 static void mirror_format_token_cleanup(struct mirror_format_token* f);
 static void mirror_file_cleanup(struct mirror_file* f);
 
-ENDVEC_DEFINE(mirror_format_tokens, struct mirror_format_token, mirror_format_token_cleanup(arr->arr + i));
-ENDVEC_DEFINE(mirror_files, struct mirror_file, mirror_file_cleanup(arr->arr + i));
-ENDVEC_DEFINE(mirrors, struct mirror, mirror_cleanup(arr->arr + i));
+ENDVEC_DEFINE(mirror_format_tokens, struct mirror_format_token, mirror_format_token_cleanup(arr->arr + i))
+ENDVEC_DEFINE(mirror_files, struct mirror_file, mirror_file_cleanup(arr->arr + i))
+ENDVEC_DEFINE(mirrors, struct mirror, mirror_cleanup(arr->arr + i))
 
 static void
 mirror_format_token_cleanup(struct mirror_format_token* f) {

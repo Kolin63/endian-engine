@@ -12,7 +12,7 @@ struct serial_file_tag {
   char* buf;
 };
 
-ENDVEC_DECLARE(serial_file_tags, struct serial_file_tag);
+ENDVEC_DECLARE(serial_file_tags, struct serial_file_tag)
 
 struct serial_file {
   char* mod;
@@ -22,7 +22,7 @@ struct serial_file {
   struct serial_file_tags tags;
 };
 
-ENDVEC_DECLARE(serial_files, struct serial_file);
+ENDVEC_DECLARE(serial_files, struct serial_file)
 
 void serial_file_tag_cleanup(struct serial_file_tag* x);
 

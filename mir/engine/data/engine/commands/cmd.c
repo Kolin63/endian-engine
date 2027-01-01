@@ -8,28 +8,28 @@
 #mir_tag_end
 
 #mir_tag_start command
-(struct command){
+{
   .type = DISCORD_APPLICATION_CHAT_INPUT,
   .name = "cmd",
   .description = "Make or remove guild commands",
 
-  .options = (struct command_options){
+  .options = {
     .len = 2,
     .arr = (struct command_option[]){
-      (struct command_option){
+      {
         .type = DISCORD_APPLICATION_OPTION_SUB_COMMAND,
         .name = "make",
-        .aliases = (struct command_aliases){.len = 2, .arr = (const char*[]){"mk", "m"}},
-        .options = (struct command_options){
+        .aliases = {.len = 2, .arr = (const char*[]){"mk", "m"}},
+        .options = {
           .len = 2,
           .arr = (struct command_option[]){
-            (struct command_option){
+            {
               .type = DISCORD_APPLICATION_OPTION_BOOLEAN,
               .name = "all",
-              .aliases = (struct command_aliases){.len = 1, .arr = (const char*[]){"a"}},
+              .aliases = {.len = 1, .arr = (const char*[]){"a"}},
               .required = false,
             },
-            (struct command_option){
+            {
               .type = DISCORD_APPLICATION_OPTION_STRING,
               .name = "command",
               .description = "The name of the command you are trying to make",
@@ -39,32 +39,32 @@
           },
         },
       },
-      (struct command_option){
+      {
         .type = DISCORD_APPLICATION_OPTION_SUB_COMMAND,
         .name = "remove",
-        .aliases = (struct command_aliases){.len = 2, .arr = (const char*[]){"rm", "r"}},
-        .options = (struct command_options){
+        .aliases = {.len = 2, .arr = (const char*[]){"rm", "r"}},
+        .options = {
           .len = 3,
           .arr = (struct command_option[]){
-            (struct command_option){
+            {
               .type = DISCORD_APPLICATION_OPTION_BOOLEAN,
               .name = "global",
               .description = "Delete global commands?",
-              .aliases = (struct command_aliases){.len = 1, .arr = (const char*[]){"G"}},
+              .aliases = {.len = 1, .arr = (const char*[]){"G"}},
               .required = false,
             },
-            (struct command_option){
+            {
               .type = DISCORD_APPLICATION_OPTION_BOOLEAN,
               .name = "guild",
               .description = "Delete guild commands?",
-              .aliases = (struct command_aliases){.len = 1, .arr = (const char*[]){"g"}},
+              .aliases = {.len = 1, .arr = (const char*[]){"g"}},
               .required = false,
             },
-            (struct command_option){
+            {
               .type = DISCORD_APPLICATION_OPTION_STRING,
               .name = "command",
               .description = "Delete this one guild command",
-              .aliases = (struct command_aliases){.len = 2, .arr = (const char*[]){"cmd", "c"}},
+              .aliases = {.len = 2, .arr = (const char*[]){"cmd", "c"}},
               .required = false,
               .optionally_required = true,
             },

@@ -80,7 +80,7 @@ sflink_add(struct sflink_head* arr, struct serial_file sf) {
       assert(i == arr->arr);
       arr->arr = newlink;
     } else {
-      assert(prev->next = i);
+      assert(prev->next == i);
       prev->next = newlink;
     }
     newlink->next = i;
@@ -124,7 +124,7 @@ mirror_and_serial_files_cleanup(struct mirror_and_serial_files* x) {
 }
 
 ENDVEC_STATIC(mirror_and_serial_files_arr, struct mirror_and_serial_files,
-              mirror_and_serial_files_cleanup(arr->arr + i));
+              mirror_and_serial_files_cleanup(arr->arr + i))
 
 static int
 mirror_and_serial_files_load_mirror(struct mirror_and_serial_files_arr* mir_sf_arr, const char* path) {

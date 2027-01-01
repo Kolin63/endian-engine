@@ -33,21 +33,21 @@ struct mirror_format_token {
   char* buf;
 };
 
-ENDVEC_DECLARE(mirror_format_tokens, struct mirror_format_token);
+ENDVEC_DECLARE(mirror_format_tokens, struct mirror_format_token)
 
 struct mirror_file {
   char* name;
   struct mirror_format_tokens tokens;
 };
 
-ENDVEC_DECLARE(mirror_files, struct mirror_file);
+ENDVEC_DECLARE(mirror_files, struct mirror_file)
 
 struct mirror {
   char* id;
   struct mirror_files files;
 };
 
-ENDVEC_DECLARE(mirrors, struct mirror);
+ENDVEC_DECLARE(mirrors, struct mirror)
 
 void mirror_cleanup(struct mirror* m);
 int mirror_from_json(struct mirror* m, const jsmntok_t* jsmn, const char* json);

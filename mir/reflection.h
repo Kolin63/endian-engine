@@ -16,7 +16,7 @@ struct reflection_out {
   struct alpha_switch alpha;
 };
 
-ENDVEC_DECLARE(reflection_outs, struct reflection_out);
+ENDVEC_DECLARE(reflection_outs, struct reflection_out)
 
 struct reflection {
   struct reflection_outs files;

@@ -14,7 +14,7 @@
 
 static void reflection_out_cleanup(struct reflection_out* out);
 
-ENDVEC_DEFINE(reflection_outs, struct reflection_out, reflection_out_cleanup(arr->arr + i));
+ENDVEC_DEFINE(reflection_outs, struct reflection_out, reflection_out_cleanup(arr->arr + i))
 
 static char*
 strcaps(const char* in) {
@@ -281,7 +281,7 @@ reflection_foreach_gen(struct reflection_out* out,
   int error = 0;
 
   for (size_t i = 0; i < sf->len; i++) {
-    mod_stack_global()->file = out->mir_file->name;
+    mod_stack_global()->file = sf->arr[i].name;
     if (reflection_foreach_perfile_gen(out, tokens, sf->arr + i) != 0) {
       log_error(MOD_STACK_FMT "Could not generate reflection foreach for serial file", MOD_STACK_ARG);
       error++;
@@ -334,6 +334,10 @@ reflection_out_gen(struct reflection_out* out, const struct serial_files* sf) {
     case MIR_FOREACH_BEGIN:
       in_foreach = true;
       foreach_block.arr = (struct mirror_format_token*)(token + 1);
+      break;
+
+    default:
+      // do nothing
       break;
     }
   }

@@ -25,11 +25,16 @@ static pthread_rwlock_t user_lock = PTHREAD_RWLOCK_INITIALIZER;
 
 void
 user_init_done(struct discord* client, struct discord_response* resp, const struct discord_user* ret) {
+  (void)client;
+  (void)resp;
+  (void)ret;
   user_init_status = USER_INIT_STATUS_DONE;
 }
 
 void
 user_init_fail(struct discord* client, struct discord_response* resp) {
+  (void)client;
+  (void)resp;
   user_init_status = USER_INIT_STATUS_FAIL;
 }
 

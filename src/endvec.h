@@ -42,7 +42,8 @@
     size_t cap;                                                                   \
   };                                                                              \
                                                                                   \
-  static void name##_cleanup(struct name* arr) {                                  \
+  static void                                                                     \
+  name##_cleanup(struct name* arr) {                                              \
     if (arr == NULL || arr->arr == NULL)                                          \
       return;                                                                     \
     for (size_t i = 0; i < arr->len; i++) {                                       \
@@ -54,7 +55,8 @@
     arr->cap = 0;                                                                 \
   }                                                                               \
                                                                                   \
-  static type* name##_append(struct name* arr, type val) {                        \
+  static type*                                                                    \
+  name##_append(struct name* arr, type val) {                                     \
     arr->len++;                                                                   \
     arr->cap = arr->cap + (arr->len > arr->cap) * arr->cap + (arr->cap == 0) * 1; \
     arr->arr = realloc(arr->arr, arr->cap * sizeof(type));                        \
