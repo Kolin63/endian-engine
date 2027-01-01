@@ -466,7 +466,11 @@ cli_command_options_data_get(struct command_options_data* data,
 
     // -abc sets a, b, c to true
     // -x could be a value
-    else if (opts[0] == '-' && opts[1] != '-') {
+    // but also check if it's a negative number and we're expecting a number
+    else if (opts[0] == '-' && opts[1] != '-' &&
+             !(next_req != NULL &&
+               next_req->type == DISCORD_APPLICATION_OPTION_INTEGER &&
+               opts[1] >= '0' && opts[1] <= '9')) {
       const char* str = opts + 1;
 
       char* end = end_of_token(opts);
