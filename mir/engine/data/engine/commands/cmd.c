@@ -11,7 +11,7 @@
 {
   .type = DISCORD_APPLICATION_CHAT_INPUT,
   .name = "cmd",
-  .description = "Make or remove guild commands",
+  .description = "Make or remove commands",
 
   .options = {
     .len = 2,
@@ -97,8 +97,7 @@ cmd_mk_cb(struct discord* client, const struct command_event* event) {
 
   if (make_all) {
     for (enum command_id i = COMMAND_UNKNOWN_ + 1; i < COMMAND_MAX_; i++) {
-      if (i == COMMAND_CMD) continue;
-      command_create(&commands[i], event);
+      command_create_global(&commands[i], event);
     }
     command_basic_response(client, event, true, "Made commands");
     return;
@@ -108,11 +107,7 @@ cmd_mk_cb(struct discord* client, const struct command_event* event) {
     command_basic_response(client, event, true, "Unknown command id");
   }
 
-  if (id == COMMAND_CMD) {
-    command_basic_response(client, event, true, "That command stays global!");
-  }
-
-  command_create(&commands[id], event);
+  command_create_global(&commands[id], event);
   command_basic_response(client, event, true, "Made command");
 }
 
@@ -148,7 +143,6 @@ cmd_rm_cb(struct discord* client, const struct command_event* event) {
   if (delete_global) {
     discord_get_global_application_commands(client, event->application_id, &ret);
     for (int i = 0; i < cmds.size; i++) {
-      if (command_id_get(cmds.array[i].name) == COMMAND_CMD) continue;
       log_info("Removing global command %s", cmds.array[i].name);
       discord_delete_global_application_command(client, event->application_id, cmds.array[i].id, NULL);
     }

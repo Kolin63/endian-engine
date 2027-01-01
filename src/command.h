@@ -89,8 +89,8 @@ struct command_response {
 #include "engine/ref/commands.h"
 
 void command_cb(enum command_id id, struct discord* client, const struct command_event* event);
-void command_create(const struct command* cmd, const struct command_event* event);
-void command_create_global(const struct command* cmd, const struct discord_ready* event);
+void command_create_guild(const struct command* cmd, const struct command_event* event);
+void command_create_global(const struct command* cmd, const struct command_event* event);
 enum command_id command_id_get(const char* str);
 void command_basic_response(struct discord* client, const struct command_event* event, bool ephemeral, const char* msg);
 void command_response(struct discord* client, const struct command_event* event, const struct command_response* response);

@@ -36,6 +36,8 @@ log_lock_func(bool lock, void* udata) {
 
 void
 on_ready(struct discord*, const struct discord_ready* event) {
+  (void)event;
+
   pthread_mutex_lock(&on_ready_lock);
 
   if (get_cleanup_ready() == 1) {
@@ -44,7 +46,6 @@ on_ready(struct discord*, const struct discord_ready* event) {
     return;
   }
 
-  command_create_global(&commands[COMMAND_CMD], event);
   function_call_init();
   function_call_load();
   set_cleanup_ready();

@@ -124,7 +124,7 @@ command_create(const struct command* cmd, const struct command_event* event) {
 }
 
 void
-command_create_global(const struct command* cmd, const struct discord_ready* event) {
+command_create_global(const struct command* cmd, const struct command_event* event) {
   struct discord_application_command_options* discord_opts = command_options_end_to_conc(&cmd->options);
 
   struct discord_create_global_application_command discord_params = {
@@ -137,7 +137,7 @@ command_create_global(const struct command* cmd, const struct discord_ready* eve
 
   discord_create_global_application_command(
     bot_get_global()->discord_bot,
-    event->application->id,
+    event->application_id,
     &discord_params,
     NULL);
 
