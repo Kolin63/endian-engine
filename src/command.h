@@ -110,6 +110,4 @@ unsigned long command_event_get_uuid(const struct command_event* event);
   if (_i >= 0 && strcmp(_event->opts.arr[_i].name, _option_name) == 0) \
     for (const char* value = _event->opts.arr[_i].value; value != NULL; value = NULL)
 
-#include "engine/ref/commands.h"
-
 #endif

@@ -11,7 +11,9 @@ void
 regman_init() {
   global = malloc(sizeof(struct regman));
 
-  registry_init(&(global->user), sizeof(struct user*), (void*)user_cmp, (void*)user_cleanup);
+  registry_init(&(global->user), sizeof(struct user*),
+                (int (*)(const void*, const void*))user_cmp,
+                (void (*)(void*))user_cleanup);
 }
 
 void

@@ -192,18 +192,18 @@ command_basic_response(struct discord* client,
                        bool ephemeral,
                        const char* msg) {
   switch (event->type) {
-  case COMMAND_EVENT_DISCORD_SLASH: {
-    return command_response_slash(
+  case COMMAND_EVENT_DISCORD_SLASH:
+    command_response_slash(
       client, event->data,
       &(struct command_response){
         .content = (char*)msg,
         .flags = ephemeral ? DISCORD_MESSAGE_EPHEMERAL : 0,
       });
-  }
+    return;
   case COMMAND_EVENT_DISCORD_MESSAGE: {
     const struct discord_message* data = event->data;
-    return command_response_message(
-      client, event->data,
+    command_response_message(
+      client, data,
       &(struct command_response){
         .content = (char*)msg,
         .message_reference = &(struct discord_message_reference){
@@ -212,6 +212,7 @@ command_basic_response(struct discord* client,
           .guild_id = data->guild_id,
         },
       });
+    return;
   }
   }
 }
@@ -221,9 +222,11 @@ command_response(struct discord* client, const struct command_event* event,
                  const struct command_response* response) {
   switch (event->type) {
   case COMMAND_EVENT_DISCORD_SLASH:
-    return command_response_slash(client, event->data, response);
+    command_response_slash(client, event->data, response);
+    return;
   case COMMAND_EVENT_DISCORD_MESSAGE:
-    return command_response_message(client, event->data, response);
+    command_response_message(client, event->data, response);
+    return;
   }
 }
 
@@ -237,13 +240,13 @@ command_event_get_uuid(const struct command_event* event) {
 static const struct command_option*
 get_opt_def(const char* name, const struct command_options* opts_def) {
   // check for actual names first
-  for (size_t i = 0; i < opts_def->len; i++) {
+  for (int i = 0; i < opts_def->len; i++) {
     const struct command_option* opt_def = opts_def->arr + i;
     if (strcmp(opt_def->name, name) == 0) return opt_def;
   }
 
   // then check for aliases
-  for (size_t i = 0; i < opts_def->len; i++) {
+  for (int i = 0; i < opts_def->len; i++) {
     const struct command_option* opt_def = opts_def->arr + i;
     for (size_t j = 0; j < opt_def->aliases.len; j++) {
       const char* alias = opt_def->aliases.arr[j];
@@ -258,7 +261,7 @@ static void
 command_options_data_append(struct command_options_data* data, const char* name,
                             const char* value) {
   struct command_option_data* elem = NULL;
-  for (int i = 0; i < data->len; i++) {
+  for (size_t i = 0; i < data->len; i++) {
     if (strcmp(data->arr[i].name, name) == 0) {
       elem = data->arr + i;
       break;
@@ -286,16 +289,16 @@ get_next_req(const struct command_options* opts, const struct command_option* op
     return NULL;
   }
 
-  size_t start;
+  int start;
   if (opt == NULL) {
     start = 0;
   } else {
-    size_t current = opt - opts->arr;
+    int current = opt - opts->arr;
     start = current + 1;
     if (start >= opts->len) return NULL;
   }
 
-  for (size_t i = start; i < opts->len; i++) {
+  for (int i = start; i < opts->len; i++) {
     if (opts->arr[i].required || opts->arr[i].optionally_required) return opts->arr + i;
   }
 
@@ -308,6 +311,9 @@ slash_command_options_data_get(struct command_options_data* data,
                                const struct discord_interaction* slash,
                                struct discord* client,
                                const struct command_event* event) {
+  (void)client;
+  (void)event;
+
   const struct command* cmd_def = &commands[cmd_id];
 
   const struct command_options* opts_def = &cmd_def->options;
@@ -336,7 +342,7 @@ slash_command_options_data_get(struct command_options_data* data,
 
   // copy over options
   data->len = opts->size;
-  for (int i = 0; i < data->len; i++) {
+  for (size_t i = 0; i < data->len; i++) {
     data->arr[i].name = opts->array[i].name;
     data->arr[i].value = opts->array[i].value;
   }
@@ -354,6 +360,7 @@ sanitize_discord_values(char* str, enum discord_application_command_option_types
     *end = '\0';
     return start;
   }
+  return str;
 }
 
 // returns pointer to the first space in str. might point to \0
@@ -591,7 +598,7 @@ command_options_data_get(struct command_options_data* data,
                          enum command_id cmd_id,
                          struct discord* client,
                          const struct command_event* event) {
-  memset(data, 0, sizeof(data));
+  memset(data, 0, sizeof(*data));
 
   switch (event->type) {
   case COMMAND_EVENT_DISCORD_SLASH:

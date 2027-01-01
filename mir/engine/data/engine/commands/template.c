@@ -6,7 +6,7 @@
 #mir_tag_end
 
 #mir_tag_start command
-(struct command){
+{
   // DISCORD_APPLICATION_CHAT_INPUT
   // DISCORD_APPLICATION_USER
   // DISCORD_APPLICATION_MESSAGE
@@ -16,10 +16,10 @@
 
   .description = "Description for CHAT_INPUT commands, 1-100 characters. Empty string for USER and MESSAGE commands",
 
-  .options = (struct command_options){
+  .options = {
     .len = 1,
     .arr = (struct command_option[]){
-      (struct command_option){
+      {
         // DISCORD_APPLICATION_OPTION_SUB_COMMAND
         // DISCORD_APPLICATION_OPTION_SUB_COMMAND_GROUP
         // DISCORD_APPLICATION_OPTION_STRING
@@ -40,10 +40,10 @@
         .optionally_required = false,
 
         // Choices for the user to pick from, max 25.
-        .choices = (struct discord_application_command_option_choices){
+        .choices = {
           .size = 1,
           .array = (struct discord_application_command_option_choice[]){
-            (struct discord_application_command_option_choice){
+            {
               .name = "1-100 character choice name",
 
               // Value for the choice, up to 100 characters if string
@@ -54,7 +54,7 @@
         },
 
         // array of application command option. max 25
-        .options = (struct command_options){},
+        .options = {},
 
         // The channels shown will be restricted to these types
         // https://docs.discord.com/developers/resources/channel#channel-object-channel-types
@@ -74,7 +74,7 @@
         // DISCORD_CHANNEL_GUILD_DIRECTORY
         // DISCORD_CHANNEL_GUILD_FORUM
         // DISCORD_CHANNEL_GUILD_MEDIA
-        .channel_types = (struct integers){},
+        .channel_types = {},
 
         .min_value = "0",
         .max_value = "100",

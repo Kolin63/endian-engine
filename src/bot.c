@@ -26,6 +26,7 @@ static pthread_mutex_t on_ready_lock = PTHREAD_MUTEX_INITIALIZER;
 
 void
 log_lock_func(bool lock, void* udata) {
+  (void)udata;
   if (lock == true) {
     pthread_mutex_lock(&log_lock);
   } else {
