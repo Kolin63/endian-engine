@@ -24,6 +24,12 @@ function(make_test name)
     C_STANDARD 23
     C_STANDARD_REQUIRED ON
   )
+
+  if(MSVC)
+    target_compile_options(${name} PRIVATE /W4 /WX)
+  else()
+    target_compile_options(${name} PRIVATE -Wall -Wextra -Wpedantic -Werror)
+  endif()
 endfunction()
 
 make_test(prettify)

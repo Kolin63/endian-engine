@@ -14,7 +14,7 @@
 
 static void reflection_out_cleanup(struct reflection_out* out);
 
-ENDVEC_DEFINE(reflection_outs, struct reflection_out, reflection_out_cleanup(arr->arr + i));
+ENDVEC_DEFINE(reflection_outs, struct reflection_out, reflection_out_cleanup(arr->arr + i))
 
 static char*
 strcaps(const char* in) {

@@ -10,8 +10,8 @@
 
 #define LINE_BUF_SIZE 65536
 
-ENDVEC_DEFINE(serial_file_tags, struct serial_file_tag, serial_file_tag_cleanup(arr->arr + i));
-ENDVEC_DEFINE(serial_files, struct serial_file, serial_file_cleanup(arr->arr + i));
+ENDVEC_DEFINE(serial_file_tags, struct serial_file_tag, serial_file_tag_cleanup(arr->arr + i))
+ENDVEC_DEFINE(serial_files, struct serial_file, serial_file_cleanup(arr->arr + i))
 
 void
 serial_file_tag_cleanup(struct serial_file_tag* x) {

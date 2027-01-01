@@ -8,8 +8,8 @@
 #include "jsmn_iterator.h"
 #include "json_macros_mir.h"
 
-ENDVEC_DEFINE(mirror_strings, char*, char* str = arr->arr[i]; if (str != NULL) free(str));
-ENDVEC_DEFINE(mirror_strings_arr, struct mirror_strings, mirror_strings_cleanup(arr->arr + i));
+ENDVEC_DEFINE(mirror_strings, char*, char* str = arr->arr[i]; if (str != NULL) free(str))
+ENDVEC_DEFINE(mirror_strings_arr, struct mirror_strings, mirror_strings_cleanup(arr->arr + i))
 
 void
 mirror_strings_append_newline_to_all(struct mirror_strings* arr) {

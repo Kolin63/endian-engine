@@ -6,14 +6,14 @@
 #include "mirror_strings.h"
 #include "../src/endvec.h"
 
-ENDVEC_DECLARE(alpha_switch_matches, size_t);
+ENDVEC_DECLARE(alpha_switch_matches, size_t)
 
 struct alpha_switch_case {
   char* val;
   struct mirror_strings buf;
 };
 
-ENDVEC_DECLARE(alpha_switch_cases, struct alpha_switch_case);
+ENDVEC_DECLARE(alpha_switch_cases, struct alpha_switch_case)
 
 struct alpha_switch {
   size_t escapes_encountered;

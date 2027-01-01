@@ -7,8 +7,8 @@
 
 #include "mirror_strings.h"
 
-ENDVEC_DEFINE(alpha_switch_matches, size_t);
-ENDVEC_DEFINE(alpha_switch_cases, struct alpha_switch_case, alpha_switch_case_cleanup(arr->arr + i));
+ENDVEC_DEFINE(alpha_switch_matches, size_t)
+ENDVEC_DEFINE(alpha_switch_cases, struct alpha_switch_case, alpha_switch_case_cleanup(arr->arr + i))
 
 void
 alpha_switch_case_cleanup(struct alpha_switch_case* alpha) {
