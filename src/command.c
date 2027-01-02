@@ -281,30 +281,6 @@ command_options_data_append(struct command_options_data* data, const char* name,
   elem->value = value;
 }
 
-// returns next required cmd opt or NULL,
-// after passed in opt, which can be NULL to get the first req opt
-static const struct command_option*
-get_next_req(const struct command_options* opts, const struct command_option* opt) {
-  if (opts == NULL || opts->len == 0 || opts->arr == NULL) {
-    return NULL;
-  }
-
-  int start;
-  if (opt == NULL) {
-    start = 0;
-  } else {
-    int current = opt - opts->arr;
-    start = current + 1;
-    if (start >= opts->len) return NULL;
-  }
-
-  for (int i = start; i < opts->len; i++) {
-    if (opts->arr[i].required || opts->arr[i].optionally_required) return opts->arr + i;
-  }
-
-  return NULL;
-}
-
 static int
 slash_command_options_data_get(struct command_options_data* data,
                                enum command_id cmd_id,
@@ -433,15 +409,15 @@ cli_command_options_data_get(struct command_options_data* data,
 
   // now for options/flags/args
 
-  // we keep a pointer to the next required command option
-  // if a value is supplied without a --tack, then we assume it is this
-  // required option
-  // then, we change the pointer to either NULL or the next required option
-  const struct command_option* next_req = get_next_req(opts_def, NULL);
-
-  // next_req_detour is the same, except it's set for when we are expecting a
-  // value BECAUSE of a --tack
+  // next_req_detour is the next required command option, set for when we are
+  // expecting a value because of a --tack
   const struct command_option* next_req_detour = NULL;
+
+  // if we encounter a token that is not a -t, --tack, or value for a tack, we
+  // collect the token in this list. after collecting all the tokens, we decide
+  // which permutation this matches and use it.
+  const char* perm_opts_arr[128] = {};
+  size_t perm_opts_len = 0;
 
   while (*opts != '\0') {
     while (*opts == ' ') opts++;
@@ -473,11 +449,9 @@ cli_command_options_data_get(struct command_options_data* data,
 
     // -abc sets a, b, c to true
     // -x could be a value
-    // but also check if it's a negative number and we're expecting a number
+    // but also check if it's a negative number
     else if (opts[0] == '-' && opts[1] != '-' &&
-             !(next_req != NULL &&
-               next_req->type == DISCORD_APPLICATION_OPTION_INTEGER &&
-               opts[1] >= '0' && opts[1] <= '9')) {
+             !(opts[1] >= '0' && opts[1] <= '9')) {
       const char* str = opts + 1;
 
       char* end = end_of_token(opts);
@@ -494,7 +468,7 @@ cli_command_options_data_get(struct command_options_data* data,
         flag[0] = str[i];
         flag[1] = '\0';
         const struct command_option* opt_def = get_opt_def(flag, opts_def);
-        if (opt_def == NULL || opt_def->required || opt_def->optionally_required) {
+        if (opt_def == NULL) {
           command_basic_response(client, event, true, "Invalid command options");
           return 1;
         }
@@ -526,7 +500,7 @@ cli_command_options_data_get(struct command_options_data* data,
       }
 
       const struct command_option* opt_def = get_opt_def(str, opts_def);
-      if (opt_def == NULL || opt_def->required || opt_def->optionally_required) {
+      if (opt_def == NULL) {
         command_basic_response(client, event, true, "Invalid command options");
         return 1;
       }
@@ -543,8 +517,8 @@ cli_command_options_data_get(struct command_options_data* data,
       continue;
     }
 
-    // fallback to next_req
-    else if (next_req != NULL) {
+    // add to perm opts
+    else {
       const char* str = opts;
 
       char* end = end_of_token(opts);
@@ -555,24 +529,45 @@ cli_command_options_data_get(struct command_options_data* data,
         opts = end + 1;
       }
 
-      if (*str == '\0') {
-        command_basic_response(client, event, true, "Invalid command options");
-        return 1;
-      }
+      if (*str == '\0') break;
 
-      const struct command_option* opt_def = next_req;
-      next_req = get_next_req(opts_def, next_req);
+      perm_opts_arr[perm_opts_len] = str;
+      perm_opts_len++;
 
-      str = sanitize_discord_values((char*)str, opt_def->type);
-      command_options_data_append(data, opt_def->name, str);
       continue;
     }
+  }
 
-    // next_req is NULL, but opts are not done: error
-    else {
+  // now we have collected all perm opts
+
+  // find the matching perm
+  const struct command_perms* perms_def = &opts_def->perms;
+  const struct command_perm* perm_def = NULL;
+  for (size_t i = 0; i < perms_def->len; i++) {
+    if (perms_def->arr[i].len == perm_opts_len) {
+      perm_def = perms_def->arr + i;
+      break;
+    }
+  }
+
+  if (perm_def == NULL) {
+    command_basic_response(client, event, true, "Invalid command options");
+    return 1;
+  }
+
+  // use permutation definition to add options to list
+  for (size_t i = 0; i < perm_def->len; i++) {
+    const char* opt_name = perm_def->arr[i];
+    const char* str = perm_opts_arr[i];
+
+    const struct command_option* opt_def = get_opt_def(opt_name, opts_def);
+    if (opt_def == NULL) {
       command_basic_response(client, event, true, "Invalid command options");
       return 1;
     }
+
+    str = sanitize_discord_values((char*)str, opt_def->type);
+    command_options_data_append(data, opt_def->name, str);
   }
 
   return 0;

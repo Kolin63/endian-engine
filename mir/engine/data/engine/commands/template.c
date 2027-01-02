@@ -37,7 +37,15 @@
         .description = "1-100 character description",
 
         .required = false,
-        .optionally_required = false,
+        .perms = {
+          .size = 1,
+          .array = (struct command_perm[]){
+            {
+              .len = 0,
+              .perms = (const char*[]){},
+            },
+          },
+        },
 
         // Choices for the user to pick from, max 25.
         .choices = {

@@ -4,19 +4,29 @@
 #include <concord/discord.h>
 #include <concord/discord_codecs.h>
 
-struct command_aliases {
-  const char* const* arr;
+struct command_perm {
   const size_t len;
+  const char* const* const arr;
+};
+
+struct command_perms {
+  const size_t len;
+  const struct command_perm* arr;
+};
+
+struct command_aliases {
+  const size_t len;
+  const char* const* const arr;
 };
 
 struct command_options {
-  const struct command_option* arr;
   const int len;
+  const struct command_option* arr;
+  const struct command_perms perms;
 };
 
 struct command_option {
   const bool required;
-  const bool optionally_required;
   const bool autocomplete;
   const enum discord_application_command_option_types type;
   const char* name;
